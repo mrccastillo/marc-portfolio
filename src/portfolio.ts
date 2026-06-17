@@ -69,16 +69,16 @@ export const portfolioData: PortfolioData = {
     role: "Web and Mobile Developer",
     intro: "Building reliable web and mobile experiences with clean code.",
     summary:
-      "I build responsive web and mobile applications with a focus on performance, usability, and maintainable front-end architecture.",
-    location: "Based in Manila, available globally",
+      "Computer Science student and Freelance Web and Mobile Developer with experience building responsive, user-friendly interfaces, optimizing performance, and integrating APIs. Comfortable with the MERN stack, React Native with Expo, and Flutter for cross-platform development. Currently learning Next.js for server-side rendering and modern web architecture.",
+    location: "Quezon City, Philippines",
     availability: "Open for full-time and select freelance work",
     yearsExperience: "2 years of freelancing in web and mobile development",
   },
   stats: [
     {
       label: "Total projects",
-      value: "04",
-      hint: "Selected live projects across service, studio, transit, and portfolio work.",
+      value: "05",
+      hint: "Selected live projects across booking, service, mobile, studio, and health app work.",
     },
     {
       label: "Primary focus",
@@ -93,36 +93,40 @@ export const portfolioData: PortfolioData = {
   ],
   skills: [
     {
-      name: "Product direction",
-      summary: "Shape scope, narrative, and product priorities.",
+      name: "Front-end stack",
+      summary: "HTML, CSS, JavaScript, TailwindCSS, Bootstrap, ReactJS, NextJS.",
     },
     {
-      name: "Interface design",
-      summary: "Create polished UI that stays readable under real content.",
+      name: "Mobile development",
+      summary: "React Native with Expo and Flutter for cross-platform apps.",
     },
     {
-      name: "Rapid prototyping",
-      summary: "Turn ideas into testable flows with clear interaction.",
+      name: "Back-end & APIs",
+      summary: "REST API design with Node.js, Express.js, and MongoDB.",
     },
     {
-      name: "Front-end delivery",
-      summary: "Build responsive React UI without losing design intent.",
+      name: "Tools & workflow",
+      summary: "Postman for API testing, Trello for project management, GitHub for version control.",
     },
   ],
   techStack: [
     { name: "React JS", kind: "Frontend" },
+    { name: "Next JS", kind: "Frontend" },
     { name: "React Native", kind: "Mobile" },
     { name: "Flutter", kind: "Cross-platform" },
+    { name: "TailwindCSS", kind: "Styling" },
+    { name: "Bootstrap", kind: "Styling" },
     { name: "TypeScript", kind: "Language" },
     { name: "Node JS", kind: "Runtime" },
     { name: "Express JS", kind: "Backend" },
     { name: "MongoDB", kind: "Database" },
+    { name: "Postman", kind: "Tool" },
     { name: "GitHub", kind: "Version Control" },
   ],
   aboutHighlights: [
     {
       label: "Revenue generated",
-      value: "\u20B1600k+",
+      value: "\u20B11M+",
     },
     {
       label: "Active users served",
@@ -153,48 +157,59 @@ export const portfolioData: PortfolioData = {
   ],
   projects: [
     {
+      name: "Hiraya",
+      summary:
+        "Booking and reservation platform with customer-facing and admin management features, including reservation tracking, user management, and scheduling.",
+      impact:
+        "Delivered a full-stack booking system with both a polished customer experience and a complete admin panel for operations management.",
+      href: "https://bookhiraya.com/",
+      tags: ["Full Stack", "Flutter", "Booking platform"],
+    },
+    {
       name: "Laundry King MNL",
       summary:
-        "Laundry service website with a conversion-focused hero, service navigation, and a direct pickup booking call to action.",
+        "Revenue-generating web and mobile laundry service app with active users, built with React, Tailwind, React Native, and Node.js.",
       impact:
-        "Gave Laundry King MNL a clear online storefront that guides visitors toward booking and trust-building service details.",
+        "Built and deployed a production app contributing to ~₱1M in earnings, giving the business a direct online channel for bookings and service management.",
       href: "https://laundrykingmnl.com/",
-      tags: ["Service website", "Responsive UI", "Booking flow"],
+      tags: ["Full Stack", "React Native", "Service app"],
     },
     {
-      name: "Moss Manila",
+      name: "Budget Wingman",
       summary:
-        "Interior and event design studio site with polished editorial sections, portfolio storytelling, and contact-driven calls to action.",
+        "Full-stack CRUD budgeting app built with React Native and Expo, featuring Zustand state management, Cloudinary image uploads, and JWT authentication.",
       impact:
-        "Helped present the studio with a cleaner premium web presence that supports inquiries and showcases visual work effectively.",
-      href: "https://mossmanila.net/",
-      tags: ["Studio website", "Content layout", "Responsive build"],
+        "Delivered a secure, feature-complete personal finance tool with seamless media handling and persistent authenticated sessions.",
+      href: "https://github.com/hack-it-The-New-Era-of-Banking/cycode-budget-wingman",
+      linkLabel: "Visit GitHub",
+      tags: ["React Native", "Expo", "Finance app"],
     },
     {
-      name: "Sakai",
+      name: "MOSS",
       summary:
-        "Voice-first jeepney and transit planner landing page for Metro Manila with app-focused product messaging and launch-ready presentation.",
+        "Web application with role-based access control, a custom Gantt chart and calendar, a Kanban board using React DnD, and real-time chat powered by Socket.io.",
       impact:
-        "Turned the app idea into a focused product landing page that explains the value fast and supports user download intent.",
-      href: "https://heysakai.vercel.app/",
-      tags: ["Service website", "UI implementation", "Mobile-first"],
+        "Built a full-featured project management and collaboration tool with real-time capabilities and complex interactive data visualizations.",
+      href: "https://github.com/Iwannalearntoprogram/Capstone",
+      linkLabel: "Visit GitHub",
+      tags: ["Full Stack", "Flutter", "Real-time"],
     },
     {
       name: "Matricare",
       summary:
-        "Pregnancy support app for women to track their due date, monitor progress, and manage maternity-related appointments in one place.",
+        "Fully responsive appointment scheduling application for doctors and patients, with an online appointment tracker and an interactive dashboard for real-time data visualization.",
       impact:
-        "Designed to help expecting mothers stay on top of due-date tracking, appointment booking, and essential pregnancy care workflows.",
+        "Helped bridge the gap between patients and doctors through a clear, accessible scheduling interface with live data insights.",
       href: "https://github.com/snplmntn/matricare-web",
       linkLabel: "Visit GitHub",
-      tags: ["Health app", "Appointment booking", "Pregnancy tracking"],
+      tags: ["Health app", "Appointment booking", "Dashboard"],
     },
   ],
   contacts: [
     {
       label: "Email",
-      value: "marccastilo621@gmail.com",
-      href: "https://mail.google.com/mail/?view=cm&fs=1&to=marccastilo621@gmail.com",
+      value: "marccastillo621@gmail.com",
+      href: "https://mail.google.com/mail/?view=cm&fs=1&to=marccastillo621@gmail.com",
     },
     {
       label: "LinkedIn",
