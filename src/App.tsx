@@ -503,8 +503,8 @@ function App() {
                         rotateDistance={0}
                       >
                         <img
-                          src="/lk.png"
-                          alt="Laundry King MNL website preview"
+                          src="/kalinga-spa.png"
+                          alt="Kalinga Spa website preview"
                           className="stacked-preview__image"
                         />
                       </MotionLayer>

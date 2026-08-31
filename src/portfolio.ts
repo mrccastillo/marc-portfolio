@@ -157,13 +157,13 @@ export const portfolioData: PortfolioData = {
   ],
   projects: [
     {
-      name: "Hiraya",
+      name: "Kalinga Spa",
       summary:
-        "Booking and reservation platform with customer-facing and admin management features, including reservation tracking, user management, and scheduling.",
+        "On-demand wellness platform offering certified therapists and a full spa menu for at-home sessions across Metro Manila.",
       impact:
-        "Delivered a full-stack booking system with both a polished customer experience and a complete admin panel for operations management.",
-      href: "https://bookhiraya.com/",
-      tags: ["Full Stack", "Flutter", "Booking platform"],
+        "Delivered a polished, mobile-ready booking experience that helps customers explore treatments and schedule professional home spa sessions with ease.",
+      href: "https://kalingaspa.com/",
+      tags: ["Web App", "Responsive UI", "Booking platform"],
     },
     {
       name: "Laundry King MNL",
