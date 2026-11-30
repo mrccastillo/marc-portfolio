@@ -1,4 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import type { RefObject } from 'react'
+import type Lenis from 'lenis'
 import OptionWheel from './OptionWheel/OptionWheel.jsx'
 import clickSound from '../assets/click-soft.wav'
 import './WorkSection.css'
@@ -47,7 +49,7 @@ function menuIsOpen(target: EventTarget | null) {
   return target instanceof Element && target.closest('.staggered-menu-wrapper[data-open]')
 }
 
-export default function WorkSection() {
+export default function WorkSection({ lenisRef }: { lenisRef: RefObject<Lenis | null> }) {
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(0)
@@ -72,6 +74,12 @@ export default function WorkSection() {
       wheelTimer = window.setTimeout(() => { wheelTimer = undefined }, gesturePause)
     }
 
+    const scrollToPin = (offset: number, immediate: boolean) => {
+      const lenis = lenisRef.current
+      if (lenis) lenis.scrollTo(window.scrollY + offset, { immediate })
+      else window.scrollBy({ top: offset, behavior: immediate ? 'instant' : 'smooth' })
+    }
+
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || !event.cancelable || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || menuIsOpen(event.target)) return
       const range = getScrollRange(section, panel)
@@ -87,19 +95,23 @@ export default function WorkSection() {
       window.clearTimeout(wheelTimer)
       wheelTimer = undefined
       const delta = event.deltaY * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? window.innerHeight : 1)
+      const lenis = lenisRef.current
+      const pendingScroll = lenis?.isScrolling === 'smooth' ? lenis.targetScroll - window.scrollY : 0
+      const projectedOffset = range.offset + pendingScroll + delta
       if (isPinned(range)) {
         if (!canStep(direction)) return
         event.preventDefault()
         keepGesture(direction)
+        scrollToPin(0, true)
         setPosition(current => current + direction)
-      } else if (range.offset < -1 && range.offset + delta >= 0) {
+      } else if (direction > 0 && range.offset < -1 && projectedOffset >= 0) {
         event.preventDefault()
         keepGesture(direction)
-        window.scrollBy({ top: -range.offset, behavior: 'instant' })
-      } else if (range.offset > range.distance + 1 && range.offset + delta <= range.distance) {
+        scrollToPin(-range.offset, false)
+      } else if (direction < 0 && range.offset > range.distance + 1 && projectedOffset <= range.distance) {
         event.preventDefault()
         keepGesture(direction)
-        window.scrollBy({ top: range.distance - range.offset, behavior: 'instant' })
+        scrollToPin(range.distance - range.offset, false)
       }
     }
 
@@ -132,7 +144,7 @@ export default function WorkSection() {
         // Follow the finger up to the pin, then consume the rest of the swipe.
         const toPin = Math.min(0, range.distance - range.offset)
         event.preventDefault()
-        window.scrollBy({ top: Math.max(dy, toPin), behavior: 'instant' })
+        scrollToPin(Math.max(dy, toPin), true)
         touch.x = finger.clientX
         touch.y = finger.clientY
         touch.handled = dy <= toPin
@@ -145,6 +157,7 @@ export default function WorkSection() {
       }
       event.preventDefault()
       touch.handled = true
+      scrollToPin(0, true)
       setPosition(current => current + direction)
     }
 
@@ -152,20 +165,20 @@ export default function WorkSection() {
       touch = undefined
     }
 
-    window.addEventListener('wheel', handleWheel, { passive: false })
+    window.addEventListener('wheel', handleWheel, { capture: true, passive: false })
     window.addEventListener('touchstart', handleTouchStart, { passive: true })
-    window.addEventListener('touchmove', handleTouchMove, { passive: false })
+    window.addEventListener('touchmove', handleTouchMove, { capture: true, passive: false })
     window.addEventListener('touchend', handleTouchEnd)
     window.addEventListener('touchcancel', handleTouchEnd)
     return () => {
-      window.removeEventListener('wheel', handleWheel)
+      window.removeEventListener('wheel', handleWheel, true)
       window.removeEventListener('touchstart', handleTouchStart)
-      window.removeEventListener('touchmove', handleTouchMove)
+      window.removeEventListener('touchmove', handleTouchMove, true)
       window.removeEventListener('touchend', handleTouchEnd)
       window.removeEventListener('touchcancel', handleTouchEnd)
       window.clearTimeout(wheelTimer)
     }
-  }, [])
+  }, [lenisRef])
 
   function selectProject(index: number) {
     setPosition(current => {

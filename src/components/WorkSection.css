@@ -5,6 +5,8 @@
   --work-panel-height: 100dvh;
   --work-next-size: 3rem;
   --work-bottom-gap: clamp(0.75rem, 3svh, 2rem);
+  position: relative;
+  z-index: 0;
   min-block-size: calc(var(--work-panel-height) + clamp(8rem, 34dvh, 22rem));
   scroll-margin-block-start: 0;
   background: var(--work-background);

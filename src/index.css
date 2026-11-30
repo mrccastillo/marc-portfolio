@@ -55,10 +55,22 @@ body {
   content: '';
 }
 
+.intro-stack {
+  isolation: isolate;
+  scroll-margin-block-start: var(--header-height);
+}
+
 .home {
   display: grid;
   min-block-size: calc(100svh - var(--header-height));
   place-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) and (height > 32rem) {
+  .home {
+    position: sticky;
+    inset-block-start: var(--header-height);
+  }
 }
 
 .home h1 {
