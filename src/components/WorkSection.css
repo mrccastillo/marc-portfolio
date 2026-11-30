@@ -33,9 +33,9 @@
 
 .work-content {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1rem, 5vw, 4.5rem);
+  column-gap: clamp(3rem, 10.8vw, 12rem);
 }
 
 .work-wheel .option-wheel__item {
