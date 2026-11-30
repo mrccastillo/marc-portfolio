@@ -1,0 +1,196 @@
+.work-section {
+  --work-background: #111;
+  --work-foreground: #f7f7f7;
+  --work-rule: #3d3d3d;
+  --work-panel-height: 100dvh;
+  --work-next-size: 3rem;
+  --work-bottom-gap: clamp(0.75rem, 3svh, 2rem);
+  min-block-size: calc(var(--work-panel-height) + clamp(8rem, 34dvh, 22rem));
+  scroll-margin-block-start: 0;
+  background: var(--work-background);
+  color: var(--work-foreground);
+  color-scheme: dark;
+}
+
+.work-panel {
+  position: sticky;
+  inset-block-start: 0;
+  box-sizing: border-box;
+  block-size: var(--work-panel-height);
+  padding-inline: clamp(1.25rem, 6vw, 5rem);
+}
+
+.work-panel-inner {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  max-inline-size: 75rem;
+  block-size: 100%;
+  margin-inline: auto;
+}
+
+.work-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 4.5rem);
+}
+
+.work-wheel .option-wheel__item {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  left: clamp(1rem, 6.25vw, var(--ow-inset));
+  font-size: clamp(1.25rem, 5vw, var(--ow-font-size));
+  font-weight: calc(330 + 290 * var(--ow-p, 0));
+  letter-spacing: -0.045em;
+}
+
+.work-wheel .option-wheel__item:hover {
+  color: var(--work-foreground);
+}
+
+.work-project {
+  border-inline-start: 1px solid var(--work-rule);
+  padding-inline-start: clamp(1rem, 3vw, 2rem);
+  line-height: 1.5;
+}
+
+.work-project p {
+  min-block-size: 4.5em;
+  max-inline-size: 32ch;
+  margin: 0;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+}
+
+.work-project a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+.work-project a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.work-next {
+  position: absolute;
+  inset-block-end: var(--work-bottom-gap);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: grid;
+  inline-size: var(--work-next-size);
+  block-size: var(--work-next-size);
+  box-sizing: border-box;
+  justify-self: center;
+  place-items: center;
+  border: 1px solid #a6a6a6;
+  border-radius: 50%;
+  background: var(--work-background);
+  color: var(--work-foreground);
+}
+
+.work-next span {
+  display: grid;
+  justify-items: center;
+  padding-block-end: 0.25rem;
+}
+
+.work-next span::before,
+.work-next span::after {
+  content: '';
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.work-next span::after {
+  margin-block-start: -0.2rem;
+}
+
+.work-next:hover {
+  border-color: currentColor;
+  background: #272727;
+}
+
+.work-next:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (width < 768px) {
+  .work-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-wheel,
+  .work-project {
+    grid-area: 1 / 1;
+  }
+
+  .work-wheel .option-wheel__item {
+    font-size: clamp(1.75rem, 7.6vw, 3.5rem);
+  }
+
+  .work-project {
+    position: relative;
+    align-self: end;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--work-rule);
+    padding-block-start: 0.75rem;
+    padding-block-end: calc(var(--work-next-size) + var(--work-bottom-gap) + 0.5rem);
+    padding-inline-start: 0;
+    background: var(--work-background);
+  }
+
+  .work-project p {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 32rem) {
+  .work-section {
+    min-block-size: 0;
+  }
+
+  .work-panel {
+    position: static;
+    block-size: auto;
+    padding-block: 1rem var(--work-bottom-gap);
+  }
+
+  .work-panel-inner {
+    grid-template-rows: auto auto;
+    gap: 0.75rem;
+  }
+
+  .work-section {
+    scroll-margin-block-start: var(--header-height);
+  }
+
+  .work-wheel {
+    block-size: 19rem;
+  }
+
+  .work-next {
+    position: static;
+    translate: none;
+  }
+}
+
+@media (width < 768px) and ((prefers-reduced-motion: reduce) or (max-height: 32rem)) {
+  .work-content {
+    grid-template-rows: auto auto;
+    gap: 0.5rem;
+  }
+
+  .work-project {
+    grid-row: 2;
+    padding-block-end: 0;
+  }
+}

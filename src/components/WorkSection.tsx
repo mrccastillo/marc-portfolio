@@ -1,0 +1,223 @@
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import OptionWheel from './OptionWheel/OptionWheel.jsx'
+import clickSound from '../assets/click-soft.wav'
+import './WorkSection.css'
+
+const projects = [
+  {
+    name: 'Kalinga Spa',
+    description: 'A booking platform with an admin dashboard for scheduling and managing appointments.',
+    url: 'https://kalingaspa.com/',
+  },
+  {
+    name: 'Ansu',
+    description: 'A Windows app for teaching and running browser and desktop workflows.',
+    url: 'https://heyansu.com/',
+  },
+  {
+    name: 'Laundry King MNL',
+    description: 'A web and mobile app built for a laundry business.',
+    url: 'https://laundrykingmnl.com/',
+  },
+]
+
+const projectNames = projects.map(({ name }) => name)
+const projectCount = projects.length
+const gesturePause = 145
+
+function getScrollRange(section: HTMLElement, panel: HTMLDivElement) {
+  const sectionBounds = section.getBoundingClientRect()
+  return {
+    distance: sectionBounds.height - panel.getBoundingClientRect().height,
+    offset: -sectionBounds.top,
+  }
+}
+
+type ScrollRange = ReturnType<typeof getScrollRange>
+
+function getProjectIndex(position: number) {
+  return ((position % projectCount) + projectCount) % projectCount
+}
+
+function isPinned({ distance, offset }: ScrollRange) {
+  return distance > 0 && offset >= -1 && offset <= distance + 1
+}
+
+function menuIsOpen(target: EventTarget | null) {
+  return target instanceof Element && target.closest('.staggered-menu-wrapper[data-open]')
+}
+
+export default function WorkSection() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState(0)
+  const project = projects[getProjectIndex(position)]
+
+  const canStep = useEffectEvent((direction: number) =>
+    direction > 0 || getProjectIndex(position) > 0,
+  )
+
+  useEffect(() => {
+    const section = sectionRef.current
+    const panel = panelRef.current
+    if (!section || !panel) return
+
+    let wheelTimer: number | undefined
+    let wheelDirection = 0
+    let touch: { x: number; y: number; returning: boolean; handled?: boolean } | undefined
+
+    const keepGesture = (direction: number) => {
+      window.clearTimeout(wheelTimer)
+      wheelDirection = direction
+      wheelTimer = window.setTimeout(() => { wheelTimer = undefined }, gesturePause)
+    }
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || !event.cancelable || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || menuIsOpen(event.target)) return
+      const range = getScrollRange(section, panel)
+      if (range.distance <= 0) return
+
+      const direction = Math.sign(event.deltaY)
+      if (wheelTimer !== undefined && direction === wheelDirection) {
+        event.preventDefault()
+        keepGesture(direction)
+        return
+      }
+
+      window.clearTimeout(wheelTimer)
+      wheelTimer = undefined
+      const delta = event.deltaY * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? window.innerHeight : 1)
+      if (isPinned(range)) {
+        if (!canStep(direction)) return
+        event.preventDefault()
+        keepGesture(direction)
+        setPosition(current => current + direction)
+      } else if (range.offset < -1 && range.offset + delta >= 0) {
+        event.preventDefault()
+        keepGesture(direction)
+        window.scrollBy({ top: -range.offset, behavior: 'instant' })
+      } else if (range.offset > range.distance + 1 && range.offset + delta <= range.distance) {
+        event.preventDefault()
+        keepGesture(direction)
+        window.scrollBy({ top: range.distance - range.offset, behavior: 'instant' })
+      }
+    }
+
+    const handleTouchStart = (event: TouchEvent) => {
+      const finger = event.touches[0]
+      touch = undefined
+      if (event.touches.length !== 1 || !finger || menuIsOpen(event.target)) return
+      const range = getScrollRange(section, panel)
+      touch = {
+        x: finger.clientX,
+        y: finger.clientY,
+        returning: range.distance > 0
+          && range.offset > range.distance + 1
+          && range.offset <= range.distance + window.innerHeight,
+      }
+    }
+
+    const handleTouchMove = (event: TouchEvent) => {
+      const finger = event.touches[0]
+      if (!touch || !finger || event.touches.length !== 1 || !event.cancelable) return
+      if (touch.handled) {
+        event.preventDefault()
+        return
+      }
+      const dy = touch.y - finger.clientY
+      const dx = touch.x - finger.clientX
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return
+      const range = getScrollRange(section, panel)
+      if (touch.returning && dy < -Math.abs(dx)) {
+        // Follow the finger up to the pin, then consume the rest of the swipe.
+        const toPin = Math.min(0, range.distance - range.offset)
+        event.preventDefault()
+        window.scrollBy({ top: Math.max(dy, toPin), behavior: 'instant' })
+        touch.x = finger.clientX
+        touch.y = finger.clientY
+        touch.handled = dy <= toPin
+        return
+      }
+      const direction = Math.sign(dy)
+      if (Math.abs(dy) <= Math.abs(dx) || !isPinned(range) || !canStep(direction)) {
+        touch = undefined
+        return
+      }
+      event.preventDefault()
+      touch.handled = true
+      setPosition(current => current + direction)
+    }
+
+    const handleTouchEnd = () => {
+      touch = undefined
+    }
+
+    window.addEventListener('wheel', handleWheel, { passive: false })
+    window.addEventListener('touchstart', handleTouchStart, { passive: true })
+    window.addEventListener('touchmove', handleTouchMove, { passive: false })
+    window.addEventListener('touchend', handleTouchEnd)
+    window.addEventListener('touchcancel', handleTouchEnd)
+    return () => {
+      window.removeEventListener('wheel', handleWheel)
+      window.removeEventListener('touchstart', handleTouchStart)
+      window.removeEventListener('touchmove', handleTouchMove)
+      window.removeEventListener('touchend', handleTouchEnd)
+      window.removeEventListener('touchcancel', handleTouchEnd)
+      window.clearTimeout(wheelTimer)
+    }
+  }, [])
+
+  function selectProject(index: number) {
+    setPosition(current => {
+      const change = getProjectIndex(index - getProjectIndex(current))
+      return current + (change > projectCount / 2 ? change - projectCount : change)
+    })
+  }
+
+  return (
+    <section
+      className="work-section"
+      id="work"
+      ref={sectionRef}
+      aria-label="Work"
+    >
+      <div className="work-panel" ref={panelRef}>
+        <div className="work-panel-inner">
+          <div className="work-content">
+            <OptionWheel
+              ariaLabel="Select a project"
+              className="work-wheel"
+              items={projectNames}
+              position={position}
+              onChange={selectProject}
+              textColor="#a6a6a6"
+              activeColor="#ffffff"
+              side="left"
+              fontSize={4}
+              spacing={1.45}
+              curve={1}
+              tilt={1.5}
+              blur={2}
+              fade={0.25}
+              minOpacity={0.3}
+              smoothing={190}
+              inset={80}
+              loop
+              repeat
+              draggable
+              soundUrl={clickSound}
+              soundVolume={0.5}
+            />
+            <div className="work-project">
+              <p>{project.description}</p>
+              <a href={project.url} aria-label={`Visit ${project.name}`}>Visit project</a>
+            </div>
+          </div>
+          <a className="work-next" href="#about" aria-label="Go to About">
+            <span aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
