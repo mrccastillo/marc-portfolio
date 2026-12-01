@@ -224,8 +224,85 @@ main > section:last-child {
   line-height: 1.5;
 }
 
-#about p {
-  max-inline-size: 70ch;
+.about-section {
+  display: grid;
+}
+
+.about-surface {
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  padding: calc(var(--header-height) + 2rem) clamp(1.25rem, 4vw, 5rem) 3rem;
+  background: #fff;
+  color: #18181b;
+}
+
+.about-surface > .scroll-reveal {
+  margin: 0;
+}
+
+.about-surface .about-statement {
+  inline-size: 100%;
+  max-inline-size: 94rem;
+  margin: 0 auto;
+  font-size: clamp(1.25rem, 3.25vw, 3.75rem);
+  font-weight: 260;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.about-statement strong {
+  font-weight: 720;
+}
+
+@media (prefers-reduced-motion: no-preference) and (height > 40rem) {
+  @supports (animation-timeline: view()) {
+    main {
+      isolation: isolate;
+    }
+
+    #about {
+      --about-reveal-start: top top;
+      --about-reveal-scroll: 150;
+      --about-reveal-hold: 20;
+      --about-exit-scroll: 90;
+      --about-exit-start: calc(var(--about-reveal-scroll) + var(--about-reveal-hold));
+      --about-pinned-scroll: calc(var(--about-exit-start) + var(--about-exit-scroll));
+      position: relative;
+      z-index: -1;
+      display: block;
+      min-block-size: calc(100dvh + var(--about-pinned-scroll) * 1dvh);
+      view-timeline: --about-view block;
+    }
+
+    .about-surface {
+      position: sticky;
+      inset-block-start: 0;
+      min-block-size: 100dvh;
+      overflow: clip;
+      animation: about-uncover 1s linear both;
+      animation-timeline: --about-view;
+      animation-range: entry;
+    }
+
+    .about-surface > .scroll-reveal {
+      animation: about-text-exit 1s ease-in-out both;
+      animation-timeline: --about-view;
+      animation-range: contain calc(var(--about-exit-start) / var(--about-pinned-scroll) * 100%) contain 100%;
+    }
+
+    @keyframes about-uncover {
+      from { translate: 0 -100dvh; }
+      to { translate: 0 0; }
+    }
+
+    @keyframes about-text-exit {
+      from { translate: 0 0; }
+      to { translate: 0 -100dvh; }
+    }
+  }
 }
 
 .contact-section {

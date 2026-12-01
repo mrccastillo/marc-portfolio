@@ -7,6 +7,7 @@ import 'lenis/dist/lenis.css'
 import Crosshair from './components/Crosshair/Crosshair.jsx'
 import DitherVeil from './components/DitherVeil/DitherVeil.jsx'
 import GooeyNav from './components/GooeyNav/GooeyNav.jsx'
+import ScrollReveal from './components/ScrollReveal/ScrollReveal.jsx'
 import StaggeredMenu from './components/StaggeredMenu/StaggeredMenu.jsx'
 import VariableProximity from './components/VariableProximity/VariableProximity'
 import WorkSection from './components/WorkSection'
@@ -34,6 +35,15 @@ const socialItems = [
 
 const mobileNavQuery = '(width < 768px)'
 const portraitSrc = `${import.meta.env.BASE_URL}me_sample.png`
+
+function getAboutRevealStart(section: HTMLElement) {
+  return getComputedStyle(section).getPropertyValue('--about-reveal-start').trim() || undefined
+}
+
+function getAboutRevealEnd(section: HTMLElement) {
+  const revealScroll = getComputedStyle(section).getPropertyValue('--about-reveal-scroll').trim()
+  return revealScroll ? `top top-=${revealScroll}%` : 'bottom bottom'
+}
 
 function subscribeToMobileNav(onChange: () => void) {
   const media = window.matchMedia(mobileNavQuery)
@@ -85,17 +95,32 @@ function App() {
     })
     lenisRef.current = lenis
 
-    function releaseScrollForAnchor(event: MouseEvent) {
+    const about = document.getElementById('about')
+    const work = document.getElementById('work')
+    const uncoverMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (height > 40rem)')
+
+    function scrollForAnchor(event: MouseEvent) {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
-        lenis.scrollTo(window.scrollY, { immediate: true })
-      }
+      const anchor = event.target instanceof Element && event.target.closest('a[href^="#"]')
+      if (!anchor) return
+
+      lenis.scrollTo(window.scrollY, { immediate: true })
+
+      if (anchor.getAttribute('href') !== '#about' || !about || !uncoverMotion.matches) return
+      const workBounds = work?.getBoundingClientRect()
+      const leavingProjects = workBounds && workBounds.bottom > 0 && (workBounds.top <= 0 || work?.contains(anchor))
+      if (!leavingProjects) return
+
+      event.preventDefault()
+      if (window.location.hash !== '#about') window.history.pushState(null, '', '#about')
+      about.focus({ preventScroll: true })
+      lenis.scrollTo(about, { duration: 0.2, easing: progress => progress ** 2 * (3 - 2 * progress) })
     }
 
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
-    window.addEventListener('click', releaseScrollForAnchor, true)
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    window.addEventListener('click', scrollForAnchor, true)
     return () => {
-      window.removeEventListener('click', releaseScrollForAnchor, true)
+      window.removeEventListener('click', scrollForAnchor, true)
       lenisRef.current = null
       lenis.destroy()
     }
@@ -233,14 +258,33 @@ function App() {
           <WorkSection lenisRef={lenisRef} githubProfileUrl={githubProfileUrl} />
         </div>
 
-        <section className="portfolio-summary" id="about" aria-label="About">
-          <div className="portfolio-summary-inner">
-            <p>
-              A student, software developer, and co-founder passionate about building ideas into impactful products.
+        <section className="about-section" id="about" aria-label="About" tabIndex={-1}>
+          <div className="about-surface">
+            <ScrollReveal
+              as="p"
+              triggerSelector="#about"
+              textClassName="about-statement"
+              highlightColor="#6366f1"
+              mode="scrub"
+              splitBy="words"
+              effect="fade"
+              stagger={0.5}
+              duration={0.8}
+              smoothing={0}
+              baseOpacity={0.1}
+              baseRotation={0}
+              baseOffset={37}
+              enableBlur
+              blurStrength={4}
+              wordAnimationStart={getAboutRevealStart}
+              wordAnimationEnd={getAboutRevealEnd}
+              rotationEnd={getAboutRevealEnd}
+            >
+              A student, <strong>software developer, and co-founder</strong> passionate about building ideas into impactful products.
               Focused on creating digital solutions that drive business growth, solve real-world problems, and turn opportunities into reality.
               Contributed to over <strong>₱3.5 million in business revenue</strong> and helped serve approximately{' '}
               <strong>650 customers</strong> through technology, innovation, and execution.
-            </p>
+            </ScrollReveal>
           </div>
         </section>
 
