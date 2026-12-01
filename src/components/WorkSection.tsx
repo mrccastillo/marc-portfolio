@@ -256,11 +256,13 @@ export default function WorkSection({
                 <a
                   className="work-project-live"
                   href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={`View project: ${project.name}`}
                 >
                   View project
                 </a>
-                <a href={project.githubUrl ?? githubProfileUrl}>
+                <a href={project.githubUrl ?? githubProfileUrl} target="_blank" rel="noopener noreferrer">
                   {project.githubUrl ? 'View on GitHub' : 'View GitHub profile'}
                 </a>
               </div>

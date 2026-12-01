@@ -22,6 +22,8 @@ const navItems = [
 
 const githubProfileUrl = 'https://github.com/mrccastillo'
 const linkedInProfileUrl = 'https://www.linkedin.com/in/mrccastillo/'
+const facebookProfileUrl = 'https://www.facebook.com/marclowel.castillo/'
+const contactEmail = 'marccastillo621@gmail.com'
 const resumeUrl = `${import.meta.env.BASE_URL}marc-castillo-resume.pdf`
 
 const socialItems = [
@@ -241,8 +243,12 @@ function App() {
               <h2 id="contact-title">Have a project<br />in mind?</h2>
               <div className="contact-message">
                 <p>Tell me what you’re building and where you could use a hand.</p>
-                <a className="contact-action" href={linkedInProfileUrl}>
-                  <span>Message me on LinkedIn</span>
+                <a className="contact-action" href={linkedInProfileUrl} target="_blank" rel="noopener noreferrer">
+                  <strong>Message me on LinkedIn</strong>
+                  <span className="contact-action-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a className="contact-action" href={`mailto:${contactEmail}`}>
+                  <span>{contactEmail}</span>
                   <span className="contact-action-arrow" aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -254,9 +260,14 @@ function App() {
                 ))}
               </nav>
               <div>
-                <a href={githubProfileUrl}>GitHub <span aria-hidden="true">↗</span></a>
+                <a href={githubProfileUrl} target="_blank" rel="noopener noreferrer">
+                  GitHub <span aria-hidden="true">↗</span>
+                </a>
                 <a href={resumeUrl} target="_blank" rel="noopener" aria-label="Résumé (PDF, opens in a new tab)">
                   Résumé <span aria-hidden="true">↗</span>
+                </a>
+                <a href={facebookProfileUrl} target="_blank" rel="noopener noreferrer">
+                  Facebook <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
