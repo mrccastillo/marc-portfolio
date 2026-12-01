@@ -17,6 +17,7 @@ const navItems = [
   { label: 'Home', href: '#home' },
   { label: 'Projects', href: '#work' },
   { label: 'About', href: '#about' },
+  { label: 'Testimonials', href: '#testimonials' },
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -232,9 +233,22 @@ function App() {
           <WorkSection lenisRef={lenisRef} githubProfileUrl={githubProfileUrl} />
         </div>
 
-        <section className="portfolio-section" id="about" aria-labelledby="about-title">
-          <h2 id="about-title">About</h2>
-          <p>I’m a full-stack developer who builds websites and mobile apps.</p>
+        <section className="portfolio-summary" id="about" aria-label="About">
+          <div className="portfolio-summary-inner">
+            <p>
+              A student, software developer, and co-founder passionate about building ideas into impactful products.
+              Focused on creating digital solutions that drive business growth, solve real-world problems, and turn opportunities into reality.
+              Contributed to over <strong>₱3.5 million in business revenue</strong> and helped serve approximately{' '}
+              <strong>650 customers</strong> through technology, innovation, and execution.
+            </p>
+          </div>
+        </section>
+
+        <section className="portfolio-summary" id="testimonials" aria-labelledby="testimonials-title">
+          <div className="portfolio-summary-inner">
+            <h2 id="testimonials-title">Testimonials</h2>
+            <p>Testimonials coming soon.</p>
+          </div>
         </section>
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">

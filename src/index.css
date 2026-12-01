@@ -189,24 +189,43 @@ main > section:last-child {
   min-block-size: calc(100svh - var(--header-height));
 }
 
-.portfolio-section {
-  max-inline-size: 42rem;
-  margin-inline: auto;
-  padding: 2.5rem 1.25rem;
-}
-
-#about {
-  scroll-margin-block-start: 0;
-  padding-block-start: calc(var(--header-height) + 2.5rem);
-}
-
-.portfolio-section h2 {
-  margin-block: 0 0.75rem;
-}
-
+#about,
 #contact {
   min-block-size: 100svh;
   scroll-margin-block-start: 0;
+}
+
+.portfolio-summary {
+  box-sizing: border-box;
+  padding: clamp(3.5rem, 10vw, 9rem) clamp(1.25rem, 6vw, 6rem);
+}
+
+.portfolio-summary-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: baseline;
+  gap: 1.25rem 3rem;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  border-block: 1px solid #dedede;
+}
+
+.portfolio-summary-inner h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 5.6vw, 6rem);
+  font-weight: 550;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.portfolio-summary-inner p {
+  margin: 0;
+  color: #555;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+#about p {
+  max-inline-size: 70ch;
 }
 
 .contact-section {

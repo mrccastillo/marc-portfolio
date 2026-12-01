@@ -251,7 +251,7 @@ export default function WorkSection({
             />
             <div className="work-project">
               <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
-              <p>{project.description}</p>
+              <p>Co-founder of {project.name}. {project.description}</p>
               <div className="work-project-links">
                 <a
                   className="work-project-live"
