@@ -2,23 +2,38 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type Lenis from 'lenis'
 import OptionWheel from './OptionWheel/OptionWheel.jsx'
+import TargetCursor from './TargetCursor/TargetCursor.jsx'
 import clickSound from '../assets/click-soft.wav'
+import ansuPreview from '../assets/project-placeholders/ansu.webp'
+import kalingaSpaPreview from '../assets/project-placeholders/kalinga-spa.webp'
+import laundryKingPreview from '../assets/project-placeholders/laundry-king.webp'
 import './WorkSection.css'
 
-const projects = [
+type Project = {
+  name: string
+  description: string
+  preview: string
+  url: string
+  githubUrl?: string
+}
+
+const projects: Project[] = [
   {
     name: 'Kalinga Spa',
-    description: 'A booking platform with an admin dashboard for scheduling and managing appointments.',
+    description: 'A booking platform where customers can reserve appointments and staff can manage schedules from a dashboard. The platform has generated ₱2.5 million in total revenue.',
+    preview: kalingaSpaPreview,
     url: 'https://kalingaspa.com/',
   },
   {
     name: 'Ansu',
-    description: 'A Windows app for teaching and running browser and desktop workflows.',
+    description: 'An AI-assisted Windows app for building repeatable browser and desktop workflows. Its first release connected Google Sheets to Gmail, with built-in checks and human approval.',
+    preview: ansuPreview,
     url: 'https://heyansu.com/',
   },
   {
     name: 'Laundry King MNL',
-    description: 'A web and mobile app built for a laundry business.',
+    description: 'A web app and companion React Native mobile app for a laundry business. The project gained active users and contributed to roughly ₱1 million in total earnings.',
+    preview: laundryKingPreview,
     url: 'https://laundrykingmnl.com/',
   },
 ]
@@ -49,7 +64,13 @@ function menuIsOpen(target: EventTarget | null) {
   return target instanceof Element && target.closest('.staggered-menu-wrapper[data-open]')
 }
 
-export default function WorkSection({ lenisRef }: { lenisRef: RefObject<Lenis | null> }) {
+export default function WorkSection({
+  lenisRef,
+  githubProfileUrl,
+}: {
+  lenisRef: RefObject<Lenis | null>
+  githubProfileUrl: string
+}) {
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(0)
@@ -194,6 +215,13 @@ export default function WorkSection({ lenisRef }: { lenisRef: RefObject<Lenis | 
       ref={sectionRef}
       aria-label="Work"
     >
+      <TargetCursor
+        container={sectionRef}
+        targetSelector=".work-wheel .option-wheel__item, .work-project-links a, .work-next"
+        spinDuration={2}
+        hideDefaultCursor
+        parallaxOn
+      />
       <div className="work-panel" ref={panelRef}>
         <div className="work-panel-inner">
           <div className="work-content">
@@ -222,11 +250,23 @@ export default function WorkSection({ lenisRef }: { lenisRef: RefObject<Lenis | 
               soundVolume={0.5}
             />
             <div className="work-project">
+              <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
               <p>{project.description}</p>
-              <a href={project.url} aria-label={`Visit ${project.name}`}>Visit project</a>
+              <div className="work-project-links">
+                <a
+                  className="work-project-live"
+                  href={project.url}
+                  aria-label={`View project: ${project.name}`}
+                >
+                  View project
+                </a>
+                <a href={project.githubUrl ?? githubProfileUrl}>
+                  {project.githubUrl ? 'View on GitHub' : 'View GitHub profile'}
+                </a>
+              </div>
             </div>
           </div>
-          <a className="work-next" href="#about" aria-label="Go to About">
+          <a className="work-next" href="#about" aria-label="Go to About" data-cursor-label="About">
             <span aria-hidden="true" />
           </a>
         </div>

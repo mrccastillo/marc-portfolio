@@ -61,9 +61,13 @@ body {
 }
 
 .home {
-  display: grid;
-  min-block-size: calc(100svh - var(--header-height));
-  place-items: center;
+  --hero-height: calc(100svh - var(--header-height));
+  --hero-gutter: max(clamp(0.75rem, calc(11vw - 1.75rem), 6rem), calc((100% - 60rem) / 2));
+  --portrait-layout-height: min(calc(var(--hero-height) * 1.0336), 110.25cqw);
+  position: relative;
+  container-type: inline-size;
+  min-block-size: var(--hero-height);
+  overflow: clip;
 }
 
 @media (prefers-reduced-motion: no-preference) and (height > 32rem) {
@@ -73,10 +77,76 @@ body {
   }
 }
 
+.home-intro {
+  --title-size: clamp(2rem, 9vw, 6rem);
+  /* Base the text offset on the portrait's first visible pixels, 12.3% down the PNG. */
+  --intro-offset: max(0px, calc(var(--hero-height) - var(--portrait-layout-height) * 0.877 - var(--title-size) * 0.12 + clamp(0.75rem, 2.5vw, 2.5rem)));
+  padding-block-start: calc(var(--intro-offset) * 1.4 + 3rem);
+  padding-inline: max(0.75rem, calc(var(--hero-gutter) - 1.5rem)) var(--hero-gutter);
+  text-align: left;
+}
+
 .home h1 {
   margin: 0;
-  font-size: clamp(2rem, 9vw, 6rem);
-  text-align: center;
+  font-size: var(--title-size);
+  line-height: 1;
+}
+
+.home-intro p {
+  max-inline-size: min(36rem, 56cqw);
+  margin: 0.75rem 0 0;
+  color: #454545;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+@media (width < 768px) {
+  .home-intro {
+    padding-block-start: calc(var(--intro-offset) + 0.375rem);
+  }
+
+  .home-intro p {
+    max-inline-size: 35cqw;
+  }
+}
+
+.home-portrait-filter {
+  position: absolute;
+}
+
+.home-portrait {
+  --portrait-height: calc(var(--portrait-layout-height) * 0.9);
+  --portrait-outset: clamp(0px, calc((100vw - 768px) * 0.06), 1.25rem);
+  position: absolute;
+  inset-block-end: 0;
+  /* The PNG has about 9.4% transparent padding on the right at a 3:4 aspect ratio. */
+  inset-inline-end: calc(var(--hero-gutter) - var(--portrait-height) * 0.0704 - var(--portrait-outset));
+  inline-size: calc(var(--portrait-height) * 0.75);
+  block-size: var(--portrait-height);
+  filter: url('#portrait-smudge');
+  pointer-events: none;
+}
+
+.home-portrait > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.home-portrait > .dither-veil {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.home-portrait > .dither-veil[data-ready] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.home-portrait > .dither-veil[data-ready] + img {
+  visibility: hidden;
 }
 
 main > section {
@@ -92,6 +162,11 @@ main > section:last-child {
   max-inline-size: 42rem;
   margin-inline: auto;
   padding: 2.5rem 1.25rem;
+}
+
+#about {
+  scroll-margin-block-start: 0;
+  padding-block-start: calc(var(--header-height) + 2.5rem);
 }
 
 .portfolio-section h2 {
