@@ -213,7 +213,7 @@ export default function WorkSection({
       className="work-section"
       id="work"
       ref={sectionRef}
-      aria-label="Work"
+      aria-label="Projects"
     >
       <TargetCursor
         container={sectionRef}

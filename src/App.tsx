@@ -15,16 +15,18 @@ gsap.registerPlugin(useGSAP, SplitText)
 
 const navItems = [
   { label: 'Home', href: '#home' },
-  { label: 'Work', href: '#work' },
+  { label: 'Projects', href: '#work' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ]
 
 const githubProfileUrl = 'https://github.com/mrccastillo'
+const linkedInProfileUrl = 'https://www.linkedin.com/in/mrccastillo/'
+const resumeUrl = `${import.meta.env.BASE_URL}marc-castillo-resume.pdf`
 
 const socialItems = [
   { label: 'GitHub', link: githubProfileUrl },
-  { label: 'LinkedIn', link: 'https://www.linkedin.com/in/mrccastillo/' },
+  { label: 'LinkedIn', link: linkedInProfileUrl },
 ]
 
 const mobileNavQuery = '(width < 768px)'
@@ -169,7 +171,7 @@ function App() {
               <p>I’m a full-stack developer and computer science student. I build web and mobile apps that help businesses run day to day.</p>
               <a
                 className="home-resume"
-                href={`${import.meta.env.BASE_URL}marc-castillo-resume.pdf`}
+                href={resumeUrl}
                 target="_blank"
                 rel="noopener"
                 aria-label="Résumé (PDF, opens in a new tab)"
@@ -233,9 +235,33 @@ function App() {
           <p>I’m a full-stack developer who builds websites and mobile apps.</p>
         </section>
 
-        <section className="portfolio-section" id="contact" aria-labelledby="contact-title">
-          <h2 id="contact-title">Contact</h2>
-          <a href="https://www.linkedin.com/in/mrccastillo/">Connect with me on LinkedIn</a>
+        <section className="contact-section" id="contact" aria-labelledby="contact-title">
+          <div className="contact-grid">
+            <div className="contact-main">
+              <h2 id="contact-title">Have a project<br />in mind?</h2>
+              <div className="contact-message">
+                <p>Tell me what you’re building and where you could use a hand.</p>
+                <a className="contact-action" href={linkedInProfileUrl}>
+                  <span>Message me on LinkedIn</span>
+                  <span className="contact-action-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+            <div className="contact-directory">
+              <nav aria-label="Portfolio links">
+                {navItems.filter(({ href }) => href !== '#contact').map(({ label, href }) => (
+                  <a key={href} href={href}>{label}</a>
+                ))}
+              </nav>
+              <div>
+                <a href={githubProfileUrl}>GitHub <span aria-hidden="true">↗</span></a>
+                <a href={resumeUrl} target="_blank" rel="noopener" aria-label="Résumé (PDF, opens in a new tab)">
+                  Résumé <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+            <p className="contact-signature" aria-hidden="true">Marc Castillo</p>
+          </div>
         </section>
       </main>
     </>
