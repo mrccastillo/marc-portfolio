@@ -1,0 +1,12 @@
+.crosshair {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10000;
+}
+
+.crosshair-cursor-hidden,
+.crosshair-cursor-hidden * {
+  cursor: none !important;
+}

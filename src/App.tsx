@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useGSAP } from '@gsap/react'
+import { gsap } from 'gsap'
+import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import Crosshair from './components/Crosshair/Crosshair.jsx'
 import DitherVeil from './components/DitherVeil/DitherVeil.jsx'
 import GooeyNav from './components/GooeyNav/GooeyNav.jsx'
 import StaggeredMenu from './components/StaggeredMenu/StaggeredMenu.jsx'
 import VariableProximity from './components/VariableProximity/VariableProximity'
 import WorkSection from './components/WorkSection'
+
+gsap.registerPlugin(useGSAP, SplitText)
 
 const navItems = [
   { label: 'Home', href: '#home' },
@@ -34,15 +40,37 @@ function isMobileNav() {
   return window.matchMedia(mobileNavQuery).matches
 }
 
-function getActiveIndex() {
+function getInitialActiveIndex() {
   return Math.max(0, navItems.findIndex(({ href }) => href === window.location.hash))
 }
 
 function App() {
   const containerRef = useRef<HTMLElement>(null)
+  const introRef = useRef<HTMLDivElement>(null)
   const lenisRef = useRef<Lenis | null>(null)
-  const [activeIndex, setActiveIndex] = useState(getActiveIndex)
+  const [activeIndex, setActiveIndex] = useState(getInitialActiveIndex)
+  const [navTheme, setNavTheme] = useState<'light' | 'dark'>('light')
   const useMobileMenu = useSyncExternalStore(subscribeToMobileNav, isMobileNav)
+
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const intro = introRef.current
+    const description = intro?.querySelector('p')
+    if (!intro || !description) return
+
+    // Reuse the title's existing letter spans so its proximity effect keeps ownership of the text.
+    const letters = Array.from(intro.querySelectorAll('#home-title [data-word] > span'))
+      .filter(letter => letter.textContent?.trim())
+    const split = SplitText.create(description, { type: 'words', tag: 'span' })
+
+    gsap.timeline({
+      defaults: { duration: 0.75, ease: 'power3.out', clearProps: 'transform,opacity' },
+      onComplete: () => { split.revert() },
+    })
+      .fromTo(letters, { yPercent: 35, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.035 })
+      .fromTo(split.words, { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.015 }, 0.24)
+  }, { scope: introRef })
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -52,10 +80,6 @@ function App() {
     })
     lenisRef.current = lenis
 
-    function syncNavigation() {
-      setActiveIndex(getActiveIndex())
-    }
-
     function releaseScrollForAnchor(event: MouseEvent) {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
@@ -64,15 +88,42 @@ function App() {
     }
 
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
-    window.addEventListener('hashchange', syncNavigation)
     window.addEventListener('click', releaseScrollForAnchor, true)
     return () => {
-      window.removeEventListener('hashchange', syncNavigation)
       window.removeEventListener('click', releaseScrollForAnchor, true)
       lenisRef.current = null
       lenis.destroy()
     }
   }, [])
+
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>('.site-header, .mobile-site-header')
+    if (!header) return
+
+    const sections = navItems.map(({ href }) => document.getElementById(href.slice(1)))
+    const nav = header.querySelector('.gooey-nav')
+    const work = document.getElementById('work')
+
+    const syncNavigation = () => {
+      const readingLine = header.offsetHeight + 1
+      const index = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= readingLine)
+      setActiveIndex(Math.max(0, index))
+
+      if (!nav || !work) return
+      const navBounds = nav.getBoundingClientRect()
+      const workBounds = work.getBoundingClientRect()
+      const navCenter = navBounds.top + navBounds.height / 2
+      setNavTheme(workBounds.top <= navCenter && navCenter < workBounds.bottom ? 'dark' : 'light')
+    }
+
+    syncNavigation()
+    window.addEventListener('scroll', syncNavigation, { passive: true })
+    window.addEventListener('resize', syncNavigation)
+    return () => {
+      window.removeEventListener('scroll', syncNavigation)
+      window.removeEventListener('resize', syncNavigation)
+    }
+  }, [useMobileMenu])
 
   return (
     <>
@@ -96,14 +147,15 @@ function App() {
         </div>
       ) : (
         <header className="site-header">
-          <GooeyNav items={navItems} activeIndex={activeIndex} theme="light" />
+          <GooeyNav items={navItems} activeIndex={activeIndex} theme={navTheme} />
         </header>
       )}
 
       <main>
         <div className="intro-stack" id="home">
           <section className="home" ref={containerRef} aria-labelledby="home-title">
-            <div className="home-intro">
+            <Crosshair containerRef={containerRef} color="#18181b" opacity={0.65} gap={8} fade={0.45} />
+            <div className="home-intro" ref={introRef}>
               <h1 id="home-title">
                 <VariableProximity
                   label="Marc Castillo"
@@ -115,6 +167,18 @@ function App() {
                 />
               </h1>
               <p>I’m a full-stack developer and computer science student. I build web and mobile apps that help businesses run day to day.</p>
+              <a
+                className="home-resume"
+                href={`${import.meta.env.BASE_URL}marc-castillo-resume.pdf`}
+                target="_blank"
+                rel="noopener"
+                aria-label="Résumé (PDF, opens in a new tab)"
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6" />
+                </svg>
+                Résumé
+              </a>
             </div>
             <svg className="home-portrait-filter" width="0" height="0" aria-hidden="true">
               <filter id="portrait-smudge" x="0" y="-5%" width="165%" height="110%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
