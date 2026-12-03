@@ -1,0 +1,59 @@
+.testimonials-section {
+  --testimonials-gutter: clamp(1.25rem, 5.5vw, 6rem);
+  --testimonials-card-height: calc(0.85 * clamp(22rem, 36.6vw, 34rem));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  box-sizing: border-box;
+  block-size: 100svh;
+  padding-block: calc(var(--header-height) + clamp(1rem, 3svh, 2.5rem)) clamp(1rem, 4svh, 3rem);
+  scroll-margin-block-start: 0;
+  background: #f3f3f4;
+  color: #18181b;
+}
+
+.testimonials-heading {
+  margin-inline: var(--testimonials-gutter);
+}
+
+.testimonials-heading h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+  font-weight: 370;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.testimonials-carousel {
+  align-self: center;
+  block-size: min(100%, calc(var(--testimonials-card-height) / 0.75));
+  min-inline-size: 0;
+  translate: 0 calc(-1 * min(0.75rem, 2svh));
+}
+
+.testimonials-scroll {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  block-size: 100%;
+  padding-inline: var(--testimonials-gutter);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--testimonials-gutter);
+  scroll-snap-type: inline proximity;
+  scrollbar-color: #87878e transparent;
+  scrollbar-width: thin;
+}
+
+.testimonials-scroll:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: -2px;
+}
+
+.testimonials-scroll img {
+  flex: none;
+  inline-size: auto;
+  block-size: 75%;
+  border-radius: 18px;
+  scroll-snap-align: start;
+}

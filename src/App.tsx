@@ -9,6 +9,7 @@ import DitherVeil from './components/DitherVeil/DitherVeil.jsx'
 import GooeyNav from './components/GooeyNav/GooeyNav.jsx'
 import ScrollReveal from './components/ScrollReveal/ScrollReveal.jsx'
 import StaggeredMenu from './components/StaggeredMenu/StaggeredMenu.jsx'
+import TestimonialsSection from './components/TestimonialsSection'
 import VariableProximity from './components/VariableProximity/VariableProximity'
 import WorkSection from './components/WorkSection'
 
@@ -88,9 +89,54 @@ function App() {
   }, { scope: introRef })
 
   useEffect(() => {
+    const testimonials = document.getElementById('testimonials')
+    let touchStartTop: number | undefined
+    let heldWheelDirection = 0
+    let lastWheelAt = -Infinity
+    let holdWheelUntil = -Infinity
+
     const lenis = new Lenis({
       autoRaf: true,
-      virtualScroll: ({ event }) => !event.defaultPrevented,
+      virtualScroll: ({ deltaX, deltaY, event }) => {
+        if (event.defaultPrevented) return false
+        if (!testimonials || event.ctrlKey) return true
+        if (event.target instanceof Element && event.target.closest('.staggered-menu-panel')) return true
+
+        if (event.type === 'touchstart') {
+          touchStartTop = testimonials.getBoundingClientRect().top
+        }
+        if (event.type !== 'wheel' || !event.cancelable || Math.abs(deltaX) >= Math.abs(deltaY)) return true
+        touchStartTop = undefined
+
+        const direction = Math.sign(deltaY)
+        const now = event.timeStamp
+        // Give the snap time to settle and consume the rest of the incoming wheel gesture.
+        const holding = direction === heldWheelDirection
+          && (now < holdWheelUntil || now - lastWheelAt < 75)
+        lastWheelAt = now
+        if (holding) {
+          event.preventDefault()
+          return false
+        }
+
+        heldWheelDirection = 0
+        const top = testimonials.getBoundingClientRect().top
+        const distance = window.scrollY + top - lenis.targetScroll
+        if (top * direction <= 1 || (distance - deltaY) * direction > 0) return true
+
+        const duration = getTestimonialSnapDuration(top)
+        heldWheelDirection = direction
+        holdWheelUntil = performance.now() + duration * 1000 + 45
+        event.preventDefault()
+        lenis.scrollTo(window.scrollY + top, {
+          duration,
+          programmatic: false,
+          onComplete: () => {
+            holdWheelUntil = Math.max(holdWheelUntil, performance.now() + 60)
+          },
+        })
+        return false
+      },
       prevent: element => element.classList.contains('staggered-menu-panel'),
     })
     lenisRef.current = lenis
@@ -99,11 +145,26 @@ function App() {
     const work = document.getElementById('work')
     const uncoverMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (height > 40rem)')
 
+    function getTestimonialSnapDuration(distance: number) {
+      return Math.min(1.2, Math.max(0.48, Math.abs(distance) / 500))
+    }
+
+    function settleTouchScroll() {
+      if (!testimonials || touchStartTop === undefined) return
+      const start = touchStartTop
+      touchStartTop = undefined
+      const { top } = testimonials.getBoundingClientRect()
+      if (Math.abs(start) <= 1 || start * top >= 0) return
+      lenis.scrollTo(testimonials, { duration: getTestimonialSnapDuration(top) })
+    }
+
     function scrollForAnchor(event: MouseEvent) {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       const anchor = event.target instanceof Element && event.target.closest('a[href^="#"]')
       if (!anchor) return
 
+      touchStartTop = undefined
+      heldWheelDirection = 0
       lenis.scrollTo(window.scrollY, { immediate: true })
 
       if (anchor.getAttribute('href') !== '#about' || !about || !uncoverMotion.matches) return
@@ -118,8 +179,10 @@ function App() {
     }
 
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    document.addEventListener('scrollend', settleTouchScroll)
     window.addEventListener('click', scrollForAnchor, true)
     return () => {
+      document.removeEventListener('scrollend', settleTouchScroll)
       window.removeEventListener('click', scrollForAnchor, true)
       lenisRef.current = null
       lenis.destroy()
@@ -282,18 +345,13 @@ function App() {
             >
               A student, <strong>software developer, and co-founder</strong> passionate about building ideas into impactful products.
               Focused on creating digital solutions that drive business growth, solve real-world problems, and turn opportunities into reality.
-              Contributed to over <strong>₱3.5 million in business revenue</strong> and helped serve approximately{' '}
+              Contributed to over <strong>₱3.5 million in business revenue</strong> and helped serve more than{' '}
               <strong>650 customers</strong> through technology, innovation, and execution.
             </ScrollReveal>
           </div>
         </section>
 
-        <section className="portfolio-summary" id="testimonials" aria-labelledby="testimonials-title">
-          <div className="portfolio-summary-inner">
-            <h2 id="testimonials-title">Testimonials</h2>
-            <p>Testimonials coming soon.</p>
-          </div>
-        </section>
+        <TestimonialsSection />
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="contact-grid">

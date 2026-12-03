@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="448" viewBox="0 0 336 448">
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2=".5" y2="1">
+      <stop stop-color="#41404e"/>
+      <stop offset=".72" stop-color="#202027"/>
+    </linearGradient>
+  </defs>
+  <rect width="336" height="448" fill="url(#surface)"/>
+  <path d="M57 47c-8 10-12 21-12 31h8c-1-10 2-19 9-29zm22 0c-8 10-12 21-12 31h8c-1-10 2-19 9-29z" fill="#dcd9f2"/>
+  <text x="35" y="411" fill="#fff" font-family="Roboto Flex, system-ui, sans-serif" font-size="15">Sample video testimonial</text>
+</svg>
