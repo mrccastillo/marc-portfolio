@@ -42,34 +42,38 @@ const items = [
 export default function TestimonialsSection() {
   return (
     <section className="testimonials-section" id="testimonials" aria-labelledby="testimonials-title">
-      <header className="testimonials-heading">
-        <h2 id="testimonials-title">What it’s like to<br />work with me.</h2>
-      </header>
+      <div className="testimonials-track">
+        <div className="testimonials-stage">
+          <header className="testimonials-heading">
+            <h2 id="testimonials-title">What it’s like to<br />work with me.</h2>
+          </header>
 
-      <div className="testimonials-carousel" data-lenis-prevent-horizontal>
-        <FlexCarousel
-          items={items}
-          preset="liquid"
-          intro="rise"
-          cardHeight={0.75}
-          gap={16}
-          radius={18}
-          imageZoom={1}
-          bend={0.16}
-          dispersion={0.15}
-          squeeze={0.08}
-          focusOnClick
-          captions={false}
-          captureWheel={false}
-          ariaLabel="Testimonials"
-          fallback={
-            <div className="testimonials-scroll" role="region" aria-label="Testimonials" tabIndex={0}>
-              {items.map(({ src, alt }, index) => (
-                <img key={index} src={src} alt={alt} width={336} height={448} />
-              ))}
-            </div>
-          }
-        />
+          <div className="testimonials-carousel" data-lenis-prevent-horizontal>
+            <FlexCarousel
+              items={items}
+              preset="liquid"
+              intro="none"
+              cardHeight={0.75}
+              gap={16}
+              radius={18}
+              imageZoom={1}
+              bend={0.16}
+              dispersion={0.15}
+              squeeze={0.08}
+              focusOnClick
+              captions={false}
+              captureWheel={false}
+              ariaLabel="Testimonials"
+              fallback={
+                <div className="testimonials-scroll" role="region" aria-label="Testimonials" tabIndex={0}>
+                  {items.map(({ src, alt }, index) => (
+                    <img key={index} src={src} alt={alt} width={336} height={448} />
+                  ))}
+                </div>
+              }
+            />
+          </div>
+        </div>
       </div>
     </section>
   )

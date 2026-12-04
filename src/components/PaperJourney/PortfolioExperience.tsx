@@ -12,7 +12,7 @@ import {
 import type { ReactNode } from 'react'
 import ScrollTitleCover from '../ScrollFloat/ScrollTitleCover'
 import { JourneyScroll } from './scroll'
-import { destinations, hackathonPhotos, itinerary } from './destinations'
+import { destinations, hackathonPhotos, itinerary, smooth } from './destinations'
 import type { Destination } from './destinations'
 import './journey.css'
 
@@ -53,8 +53,8 @@ function FieldNote({ stop, overlay = false }: { stop: Destination; overlay?: boo
     <article className="journey-note">
       {overlay && <h3 className="journey-display">{stop.label}</h3>}
       <div className="journey-copy">
+        {overlay ? stop.label !== stop.title && <h4 className="journey-caption">{stop.title}</h4> : <h3 className="journey-caption">{stop.title}</h3>}
         <p className="journey-period">{stop.period}</p>
-        {overlay ? stop.label !== stop.title && <p className="journey-caption">{stop.title}</p> : <h3>{stop.title}</h3>}
         {stop.story && <p className="journey-story">{stop.story}</p>}
         {stop.id === 'demo' && !overlay && (
           <div className="journey-reader-photos">
@@ -82,6 +82,7 @@ export default function PortfolioExperience() {
     const root = section.current,
       sticky = stage.current
     if (!root || !sticky || staticMode) return
+    const testimonials = document.getElementById('testimonials')
     let frame = 0,
       visible = false
     const update = () => {
@@ -89,12 +90,21 @@ export default function PortfolioExperience() {
       const rect = root.getBoundingClientRect()
       const stageHeight = sticky.clientHeight
       const openingProgress = Math.max(0, Math.min(1, -rect.top / Math.max(1, stageHeight)))
-      const p = Math.max(0, Math.min(1, (-rect.top - stageHeight) / Math.max(1, rect.height - 2 * stageHeight)))
-      signal.seek(p, openingProgress)
+      const tourDistance = Math.max(1, rect.height - 3 * stageHeight)
+      const tourScroll = -rect.top - stageHeight
+      const p = Math.max(0, Math.min(1, tourScroll / tourDistance))
+      const exit = Math.max(0, Math.min(1, (tourScroll - tourDistance) / Math.max(1, stageHeight)))
+      signal.seek(p, openingProgress, exit)
 
       const stop = itinerary(p)
-      sticky.style.setProperty('--note-opacity', String(stop.opacity))
-      setNote(stop.note)
+      sticky.style.setProperty('--board-opacity', String(1 - smooth((exit - 0.76) / 0.24)))
+      // The board is fully white when its last pinned viewport starts to leave.
+      // Drive the next section from the same live bounds, including after a layout shift.
+      const reveal = exit === 1 ? smooth((stageHeight - rect.bottom) / (0.85 * stageHeight)) : 0
+      testimonials?.style.setProperty('--testimonials-opacity', String(reveal))
+      testimonials?.toggleAttribute('data-journey-finished', reveal > 0)
+      sticky.style.setProperty('--note-opacity', String(stop.opacity * (1 - smooth(exit / 0.22))))
+      setNote(exit >= 0.22 ? -1 : stop.note)
     }
     const schedule = () => {
       if (visible && !frame) frame = requestAnimationFrame(update)
@@ -104,6 +114,9 @@ export default function PortfolioExperience() {
       if (visible) {
         setEntered(true)
         schedule()
+      } else if (entry.boundingClientRect.bottom < 0) {
+        // A restored scroll position can land beyond the observer margin.
+        update()
       }
     }, { rootMargin: '80% 0px' })
     observer.observe(root)
@@ -118,6 +131,8 @@ export default function PortfolioExperience() {
       sticky.removeEventListener('webglcontextlost', fail, true)
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
+      testimonials?.style.removeProperty('--testimonials-opacity')
+      testimonials?.removeAttribute('data-journey-finished')
     }
   }, [staticMode, fail, signal])
   return (
@@ -152,9 +167,6 @@ export default function PortfolioExperience() {
           </div>
         )}
       </div>
-      <footer className="journey-credits">
-        <a href={import.meta.env.BASE_URL + 'models/journey/credits.txt'}>3D model credits</a>
-      </footer>
     </section>
   )
 }

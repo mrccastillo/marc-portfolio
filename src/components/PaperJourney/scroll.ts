@@ -2,9 +2,11 @@
 export class JourneyScroll extends EventTarget {
   progress = 0
   openingProgress = 0
-  seek(value: number, openingProgress: number) {
+  exitProgress = 0
+  seek(value: number, openingProgress: number, exitProgress: number) {
     this.progress = value
     this.openingProgress = openingProgress
+    this.exitProgress = exitProgress
     this.dispatchEvent(new Event('change'))
   }
 }

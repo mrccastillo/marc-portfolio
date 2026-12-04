@@ -123,6 +123,28 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
       look.lerp(target, displayFocus)
       eye.lerp(target.add(offset.set(0, 0.025, -distance)), displayFocus)
     }
+    const exit = signal.exitProgress
+    const pullback = smooth(exit / 0.43)
+    camera.up.set(0, 1, 0)
+    if (exit > 0) {
+      const flip = smooth((exit - 0.22) / 0.44)
+      const zoom = smooth((exit - 0.76) / 0.24)
+      const entryBearing = Math.atan2(eye.x - look.x, eye.z - look.z)
+      const alignedBearing = Math.round(entryBearing / Math.PI) * Math.PI
+      const bearing = entryBearing + (alignedBearing - entryBearing) * flip
+      const pitch = 0.56 - (Math.PI / 2 + 0.56) * flip
+      // Fit the plate's underside inside 80% of the viewport before pushing in.
+      const fitDistance = 0.238 + Math.max(8.66, 14.12 / aspect) / (1.6 * Math.tan(camera.fov * Math.PI / 360))
+      const orbitDistance = overview * 18 * (1 - flip) + fitDistance * flip
+      const distance = orbitDistance * (1 - zoom) + 2.8 * zoom
+      offset.set(Math.sin(bearing) * Math.cos(pitch), Math.sin(pitch), Math.cos(bearing) * Math.cos(pitch))
+      eye.lerp(offset.multiplyScalar(distance), pullback)
+      look.multiplyScalar(1 - pullback)
+      // At the bottom pole world-up is parallel to the sightline. Use the orbit tangent to keep the edges level.
+      if (pullback === 1) {
+        camera.up.set(-Math.sin(bearing) * Math.sin(pitch), Math.cos(pitch), -Math.cos(bearing) * Math.sin(pitch))
+      }
+    }
     camera.position.copy(eye)
     camera.lookAt(look)
     const horizontalOffset = (lastStop.desktopViewOffset ?? 0.21) * (1 - travel)
@@ -130,8 +152,8 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
     camera.setViewOffset(
       size.width,
       size.height,
-      compact ? 0 : -size.width * horizontalOffset * follow * (1 - displayFocus),
-      compact ? -size.height * 0.14 * follow * (1 - displayFocus) : 0,
+      compact ? 0 : -size.width * horizontalOffset * follow * (1 - displayFocus) * (1 - pullback),
+      compact ? -size.height * 0.14 * follow * (1 - displayFocus) * (1 - pullback) : 0,
       size.width,
       size.height,
     )

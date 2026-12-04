@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { DoubleSide, Group, Material, Mesh, MeshDepthMaterial, RGBADepthPacking, Vector3, Vector4 } from 'three'
@@ -6,6 +6,7 @@ import type { JourneyScroll } from './scroll'
 import { itinerary, screenFocus, smooth } from './destinations'
 import bayer from '../DitherVeil/bayer.glsl?raw'
 import { RevealTrail, trailShader } from './RevealTrail'
+import { brushedBackplate } from './underside'
 
 // An odd number of alternating strokes leaves the bridge in its right-hand dock.
 const passes = 7
@@ -16,11 +17,18 @@ const dockedAt = printEnd + 0.032
 const returnStartsAt = 0.79
 
 export function PrintBed() {
+  const backplate = useMemo(() => brushedBackplate(), [])
+  useEffect(() => () => backplate.dispose(), [backplate])
   return (
     <group>
       <mesh position-y={-0.158} castShadow receiveShadow>
         <boxGeometry args={[14.12, 0.16, 8.66]} />
         <meshStandardMaterial color="#3f4243" metalness={0.62} roughness={0.42} />
+      </mesh>
+      <mesh position-y={-0.238} rotation-x={Math.PI / 2}>
+        <planeGeometry args={[14.12, 8.66]} />
+        <meshStandardMaterial map={backplate} emissiveMap={backplate} emissive="#fff" emissiveIntensity={0.52}
+          roughness={0.56} metalness={0.42} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
       </mesh>
       <mesh position-y={-0.044} receiveShadow>
         <boxGeometry args={[14, 0.088, 8.5]} />

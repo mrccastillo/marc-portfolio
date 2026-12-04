@@ -49,8 +49,8 @@ export default function SkillsSection() {
     const testimonials = document.getElementById('testimonials')
 
     if (inventory && testimonials) {
-      const gray = getComputedStyle(testimonials).backgroundColor
-      gsap.fromTo([inventory, testimonials], { backgroundColor: '#fff' }, {
+      const gray = getComputedStyle(testimonials).getPropertyValue('--testimonials-surface').trim()
+      gsap.fromTo(inventory, { backgroundColor: '#fff' }, {
         backgroundColor: gray,
         ease: 'none',
         scrollTrigger: {

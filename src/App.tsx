@@ -433,6 +433,7 @@ function Portfolio() {
                 <a href={facebookProfileUrl} target="_blank" rel="noopener noreferrer">
                   Facebook <span aria-hidden="true">↗</span>
                 </a>
+                <a href={import.meta.env.BASE_URL + 'models/journey/credits.txt'}>Model attributions</a>
               </div>
             </div>
             <p className="contact-signature" aria-hidden="true">Marc Castillo</p>
