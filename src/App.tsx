@@ -1,15 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
-import AboutStack from './components/AboutStack'
 import CountUp from './components/CountUp/CountUp.jsx'
 import Crosshair from './components/Crosshair/Crosshair.jsx'
 import DitherVeil from './components/DitherVeil/DitherVeil.jsx'
 import GooeyNav from './components/GooeyNav/GooeyNav.jsx'
 import ScrollReveal from './components/ScrollReveal/ScrollReveal.jsx'
+import SkillsSection from './components/SkillsSection'
 import StaggeredMenu from './components/StaggeredMenu/StaggeredMenu.jsx'
 import TestimonialsSection from './components/TestimonialsSection'
 import VariableProximity from './components/VariableProximity/VariableProximity'
@@ -59,7 +59,9 @@ function isMobileNav() {
 }
 
 function getInitialActiveIndex() {
-  return Math.max(0, navItems.findIndex(({ href }) => href === window.location.hash))
+  const { hash } = window.location
+  const target = hash === '#skills' || hash === '#skill-set' ? '#about' : hash
+  return Math.max(0, navItems.findIndex(({ href }) => href === target))
 }
 
 const AboutRevealContext = createContext(false)
@@ -74,12 +76,12 @@ function AboutSection() {
 
   // Keep the reveal mounted with the same words while the counters update.
   const section = useMemo(() => (
-    <section className="about-section" id="about" aria-label="About" tabIndex={-1}>
+    <div className="about-story">
       <div className="about-surface">
         <div className="about-content">
           <ScrollReveal
             as="p"
-            triggerSelector="#about"
+            triggerSelector=".about-story"
             textClassName="about-statement"
             highlightColor="#6366f1"
             mode="scrub"
@@ -107,13 +109,18 @@ function AboutSection() {
           </ScrollReveal>
         </div>
       </div>
-    </section>
+    </div>
   ), [])
 
-  return <AboutRevealContext value={revealed}>{section}</AboutRevealContext>
+  return (
+    <section id="about" aria-label="About" tabIndex={-1}>
+      <AboutRevealContext value={revealed}>{section}</AboutRevealContext>
+      <SkillsSection />
+    </section>
+  )
 }
 
-function App() {
+function Portfolio() {
   const containerRef = useRef<HTMLElement>(null)
   const introRef = useRef<HTMLDivElement>(null)
   const lenisRef = useRef<Lenis | null>(null)
@@ -142,8 +149,9 @@ function App() {
   }, { scope: introRef })
 
   useEffect(() => {
-    const testimonials = document.getElementById('testimonials')
-    let touchStartTop: number | undefined
+    const snapSections = Array.from(document.querySelectorAll<HTMLElement>('#skill-set, #testimonials'))
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let touchStart: { scroll: number; tops: number[] } | undefined
     let heldWheelDirection = 0
     let lastWheelAt = -Infinity
     let holdWheelUntil = -Infinity
@@ -152,14 +160,14 @@ function App() {
       autoRaf: true,
       virtualScroll: ({ deltaX, deltaY, event }) => {
         if (event.defaultPrevented) return false
-        if (!testimonials || event.ctrlKey) return true
+        if (!snapSections.length || event.ctrlKey) return true
         if (event.target instanceof Element && event.target.closest('.staggered-menu-panel')) return true
 
         if (event.type === 'touchstart') {
-          touchStartTop = testimonials.getBoundingClientRect().top
+          touchStart = { scroll: window.scrollY, tops: snapSections.map(section => section.getBoundingClientRect().top) }
         }
         if (event.type !== 'wheel' || !event.cancelable || Math.abs(deltaX) >= Math.abs(deltaY)) return true
-        touchStartTop = undefined
+        touchStart = undefined
 
         const direction = Math.sign(deltaY)
         const now = event.timeStamp
@@ -173,11 +181,14 @@ function App() {
         }
 
         heldWheelDirection = 0
-        const top = testimonials.getBoundingClientRect().top
-        const distance = window.scrollY + top - lenis.targetScroll
-        if (top * direction <= 1 || (distance - deltaY) * direction > 0) return true
+        const position = findSnap(direction, top => {
+          const distance = window.scrollY + top - lenis.targetScroll
+          return top * direction > 1 && (distance - deltaY) * direction <= 0
+        })
+        if (!position) return true
+        const { top } = position
 
-        const duration = getTestimonialSnapDuration(top)
+        const duration = getSnapDuration(top)
         heldWheelDirection = direction
         holdWheelUntil = performance.now() + duration * 1000 + 45
         event.preventDefault()
@@ -198,17 +209,27 @@ function App() {
     const work = document.getElementById('work')
     const uncoverMotion = window.matchMedia('(prefers-reduced-motion: no-preference) and (height > 40rem)')
 
-    function getTestimonialSnapDuration(distance: number) {
+    function getSnapDuration(distance: number) {
       return Math.min(1.2, Math.max(0.48, Math.abs(distance) / 500))
     }
 
+    function findSnap(direction: number, crossed: (top: number, index: number) => boolean) {
+      const positions = snapSections.map(section => ({ section, top: section.getBoundingClientRect().top }))
+      const matches = ({ section, top }: (typeof positions)[number], index: number) =>
+        (section.id === 'testimonials' || !reducedMotion.matches) && crossed(top, index)
+      return direction > 0 ? positions.find(matches) : positions.findLast(matches)
+    }
+
     function settleTouchScroll() {
-      if (!testimonials || touchStartTop === undefined) return
-      const start = touchStartTop
-      touchStartTop = undefined
-      const { top } = testimonials.getBoundingClientRect()
-      if (Math.abs(start) <= 1 || start * top >= 0) return
-      lenis.scrollTo(testimonials, { duration: getTestimonialSnapDuration(top) })
+      if (!touchStart) return
+      const start = touchStart
+      touchStart = undefined
+      const direction = Math.sign(window.scrollY - start.scroll)
+      if (!direction) return
+      const position = findSnap(direction, (top, index) =>
+        start.tops[index] * direction > 1 && top * direction < 0,
+      )
+      if (position) lenis.scrollTo(position.section, { duration: getSnapDuration(position.top) })
     }
 
     function scrollForAnchor(event: MouseEvent) {
@@ -216,7 +237,7 @@ function App() {
       const anchor = event.target instanceof Element && event.target.closest('a[href^="#"]')
       if (!anchor) return
 
-      touchStartTop = undefined
+      touchStart = undefined
       heldWheelDirection = 0
       lenis.scrollTo(window.scrollY, { immediate: true })
 
@@ -375,7 +396,6 @@ function App() {
         </div>
 
         <AboutSection />
-        <AboutStack />
 
         <TestimonialsSection />
 
@@ -421,4 +441,22 @@ function App() {
   )
 }
 
-export default App
+const ShaderPreview = lazy(() => import('./components/ShaderPreview/ShaderPreview'))
+const PaperPlane = lazy(() => import('./components/PaperPlane'))
+const PaperArchitecture = lazy(() => import('./components/PaperArchitecture'))
+
+export default function App() {
+  if (window.location.pathname === '/paper-city') {
+    return <Suspense fallback={<p role="status">Loading paper city…</p>}><PaperArchitecture /></Suspense>
+  }
+  if (window.location.pathname === '/paper-plane') {
+    return <Suspense fallback={<p role="status">Loading paper plane…</p>}><PaperPlane /></Suspense>
+  }
+  if (new URLSearchParams(window.location.search).get('shader') !== '1') return <Portfolio />
+
+  return (
+    <Suspense fallback={<p role="status">Loading shader preview…</p>}>
+      <ShaderPreview />
+    </Suspense>
+  )
+}

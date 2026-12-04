@@ -1,0 +1,22 @@
+.paper-plane-preview {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 43% 39%, #353638 0%, #202123 44%, #101113 86%);
+  color: #f2f0e9;
+}
+.paper-plane-preview canvas { cursor: grab; touch-action: none; }
+.paper-plane-preview canvas:active { cursor: grabbing; }
+.paper-plane-download {
+  position: absolute;
+  right: clamp(1rem, 3vw, 3rem);
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  padding: .7rem 1.1rem;
+  border: 1px solid #ffffff40;
+  border-radius: 2rem;
+  color: inherit;
+  background: #202123;
+  font-size: .85rem;
+  text-decoration: none;
+}
+.paper-plane-download:hover, .paper-plane-download:focus-visible { background: #353638; }

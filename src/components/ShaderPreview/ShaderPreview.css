@@ -1,0 +1,120 @@
+.shader-preview {
+  --shader-gutter: clamp(1.25rem, 6vw, 7rem);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100svh;
+  box-sizing: border-box;
+  padding-inline: var(--shader-gutter);
+  padding-block: clamp(0.75rem, 2.5vw, 2rem);
+  background: radial-gradient(ellipse at 75% 49%, #251f38 0%, #151321 31%, #101015 68%);
+  color: #f2f0f6;
+  color-scheme: dark;
+}
+
+.shader-header {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-block-end: 1px solid #ffffff24;
+}
+
+.shader-header a,
+.shader-copy button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.shader-header a:hover,
+.shader-copy button:hover {
+  color: #c4b4ff;
+}
+
+.shader-header a:focus-visible,
+.shader-copy button:focus-visible {
+  outline: 2px solid #c4b4ff;
+  outline-offset: 3px;
+}
+
+.shader-backend {
+  color: #c4b4ff;
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.shader-study {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: center;
+  width: min(100%, 94rem);
+  margin-inline: auto;
+}
+
+.shader-copy h1 {
+  margin: 0;
+  font-size: clamp(3.25rem, 7.4vw, 7.5rem);
+  font-weight: 440;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+.shader-copy p {
+  max-inline-size: 22rem;
+  margin: clamp(1rem, 3vw, 2rem) 0 0;
+  color: #cbc5d4;
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.shader-copy button {
+  margin-block-start: 1.25rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.shader-stage {
+  position: relative;
+  min-inline-size: 0;
+  block-size: clamp(20rem, 75svh, 48rem);
+}
+
+.shader-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding-inline: 1rem;
+  color: #cbc5d4;
+  text-align: center;
+}
+
+@media (width < 768px) {
+  .shader-preview {
+    background: radial-gradient(ellipse at 50% 65%, #251f38 0%, #151321 38%, #101015 78%);
+  }
+
+  .shader-study {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-block-start: 2rem;
+  }
+
+  .shader-copy h1 {
+    font-size: clamp(3rem, 12vw, 5rem);
+  }
+
+  .shader-stage {
+    block-size: clamp(16rem, 93vw, 29rem);
+  }
+}

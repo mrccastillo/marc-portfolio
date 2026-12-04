@@ -194,8 +194,9 @@ main > section:last-child {
   scroll-margin-block-start: 0;
 }
 
-.about-section {
+.about-story {
   display: grid;
+  min-block-size: 100svh;
 }
 
 .about-surface {
@@ -231,17 +232,13 @@ main > section:last-child {
       isolation: isolate;
     }
 
-    #about {
+    .about-story {
       --about-reveal-start: top top;
       --about-reveal-scroll: 150;
-      --about-reveal-hold: 20;
-      --about-exit-scroll: 90;
-      --about-exit-start: calc(var(--about-reveal-scroll) + var(--about-reveal-hold));
-      --about-pinned-scroll: calc(var(--about-exit-start) + var(--about-exit-scroll));
       position: relative;
       z-index: -1;
       display: block;
-      min-block-size: calc(100dvh + var(--about-pinned-scroll) * 1dvh);
+      min-block-size: calc(100dvh + var(--about-reveal-scroll) * 1dvh);
       view-timeline: --about-view block;
     }
 
@@ -255,21 +252,11 @@ main > section:last-child {
       animation-range: entry;
     }
 
-    .about-surface > .about-content {
-      animation: about-exit 1s ease-in-out both;
-      animation-timeline: --about-view;
-      animation-range: contain calc(var(--about-exit-start) / var(--about-pinned-scroll) * 100%) contain 100%;
-    }
-
     @keyframes about-uncover {
       from { translate: 0 -100dvh; }
       to { translate: 0 0; }
     }
 
-    @keyframes about-exit {
-      from { translate: 0 0; }
-      to { translate: 0 -100dvh; }
-    }
   }
 }
 
