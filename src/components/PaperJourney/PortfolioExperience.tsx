@@ -51,10 +51,8 @@ class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => vo
 function FieldNote({ stop, overlay = false }: { stop: Destination; overlay?: boolean }) {
   return (
     <article className="journey-note">
-      {overlay && <h3 className="journey-display">{stop.label}</h3>}
+      <h3 className={overlay ? 'journey-display' : 'journey-caption'}>{stop.label}</h3>
       <div className="journey-copy">
-        {overlay ? stop.label !== stop.title && <h4 className="journey-caption">{stop.title}</h4> : <h3 className="journey-caption">{stop.title}</h3>}
-        <p className="journey-period">{stop.period}</p>
         {stop.story && <p className="journey-story">{stop.story}</p>}
         {stop.id === 'demo' && !overlay && (
           <div className="journey-reader-photos">

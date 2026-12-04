@@ -1,6 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+  #paper-journey > .scroll-title-cover {
+    inset-block-start: 50svh;
+    translate: 0 -50%;
+  }
+}
+
 .architecture-journey {
   --journey-ink: #181919;
-  --journey-muted: #535555;
   --journey-scroll-distance: 720svh;
   position: relative;
   /* The camera approach and exit each have one viewport of pinned travel. */
@@ -32,15 +38,6 @@
   text-wrap: balance;
 }
 .journey-copy { max-width: 28rem; }
-.journey-period {
-  margin: 0.55rem 0 0;
-  color: var(--journey-muted);
-  font-size: 0.75rem;
-  font-weight: 550;
-  letter-spacing: 0.065em;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
 .journey-story {
   margin: clamp(0.75rem, 1vw, 1.125rem) 0 0;
   max-width: 48ch;
@@ -80,5 +77,4 @@
   .architecture-journey { --journey-scroll-distance: 640svh; }
   .journey-annotation { top: max(4rem, 8svh); left: 5vw; width: 90vw; }
   .journey-note .journey-display { font-size: min(13.6vw, 6rem); }
-  .journey-period { margin-top: 0.375rem; }
 }
