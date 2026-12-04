@@ -1,8 +1,10 @@
 .architecture-journey {
   --journey-ink: #181919;
   --journey-muted: #535555;
+  --journey-scroll-distance: 720svh;
   position: relative;
-  height: 820svh;
+  /* One pinned viewport, one viewport of camera approach, then the print and tour. */
+  height: calc(200svh + var(--journey-scroll-distance) / 0.7);
   color: var(--journey-ink);
   background: #fff;
 }
@@ -11,7 +13,7 @@
   top: 0;
   height: 100svh;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
 }
 .journey-canvas {
   position: absolute;
@@ -19,18 +21,7 @@
   z-index: 1;
   pointer-events: none;
 }
-.journey-intro {
-  min-height: 67svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 1.5rem;
-  padding: 6rem clamp(1.5rem, 8vw, 9rem);
-  background: white;
-  color: #181919;
-}
-.journey-intro h2, .journey-note h3 {
+.journey-note h3 {
   margin: 0;
   font-family: var(--font-sans);
   font-weight: 800;
@@ -38,16 +29,18 @@
   line-height: 0.97;
   text-wrap: balance;
 }
-.journey-intro h2 { font-size: clamp(3.6rem, 9vw, 10rem); }
-.journey-intro p, .journey-story {
+.journey-story {
   margin: 0;
   max-width: 42ch;
   line-height: 1.5;
   font-size: clamp(1rem, 1.2vw, 1.22rem);
 }
-.journey-intro small, .journey-period { color: #555958; font-size: 0.84rem; }
-.journey-intro small span { margin-left: 0.5rem; }
+.journey-period { color: #555958; font-size: 0.84rem; }
+.journey-reader-photos { display: flex; gap: 0.75rem; }
+.journey-reader-photos img { width: calc(50% - 0.375rem); height: auto; align-self: start; }
+.journey-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .journey-annotation {
+  z-index: 2;
   position: absolute;
   left: clamp(3.25rem, 8.75vw, 10.25rem);
   top: max(8.75rem, env(safe-area-inset-top));
@@ -77,10 +70,13 @@
 .journey-reader { max-width: 60rem; margin: auto; padding: 0 6vw 5rem; }
 .journey-reader .journey-note { padding-block: 2rem; }
 @media (max-width: 740px) {
-  .architecture-journey:not(.architecture-journey--reading) { height: 740svh; }
+  .architecture-journey { --journey-scroll-distance: 640svh; }
   .journey-annotation { top: max(4rem, 8svh); left: 5vw; width: 90vw; }
   .journey-note h3 { font-size: clamp(1.7rem, 6.8vw, 2.5rem); }
   .journey-note .journey-display { font-size: min(13.6vw, 6rem); }
   .journey-story { font-size: 0.95rem; line-height: 1.4; margin-top: 0.6rem; }
   .journey-period { margin-bottom: 0.45rem; }
 }
+
+.journey-credits { padding: 0.75rem 5vw 1.25rem; text-align: right; background: #fff; }
+.journey-credits a { color: #535555; font-size: 0.82rem; text-underline-offset: 0.2em; }

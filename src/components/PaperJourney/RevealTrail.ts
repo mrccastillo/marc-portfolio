@@ -1,4 +1,4 @@
-import { Vector4 } from 'three'
+import { Vector2, Vector4 } from 'three'
 import { smooth } from './destinations'
 
 const sampleMs = 90
@@ -9,11 +9,13 @@ const capacity = Math.ceil((holdMs + fadeMs) / sampleMs) + 1
 export const trailShader = `
 uniform float uPixelRatio;
 uniform bool uTrailActive;
+uniform bool uHovering;
+uniform vec2 uHoverPoint;
 uniform vec4 uSegments[${capacity}];
 uniform float uOpacity[${capacity}];
 
 float trailMask(vec2 pixel) {
-  float mask = 0.0;
+  float mask = uHovering ? 1.0 - smoothstep(34.0, 155.0, distance(pixel, uHoverPoint)) : 0.0;
   if (uTrailActive) {
     for (int i = 0; i < ${capacity}; i++) {
       if (uOpacity[i] <= mask) continue;
@@ -31,6 +33,8 @@ export class RevealTrail {
   readonly uniforms = {
     uPixelRatio: { value: 1 },
     uTrailActive: { value: false },
+    uHovering: { value: false },
+    uHoverPoint: { value: new Vector2() },
     uSegments: { value: Array.from({ length: capacity }, () => new Vector4()) },
     uOpacity: { value: new Float32Array(capacity) },
   }
@@ -39,11 +43,20 @@ export class RevealTrail {
   private started = -Infinity
   private connected = false
 
-  lift() {
+  lift(now: number) {
+    if (!this.connected) return
+    const { x, y } = this.uniforms.uHoverPoint.value
+    // Leave one fading dot at the release point, even after a long stationary hover.
+    this.index = (this.index + 1) % capacity
+    this.uniforms.uSegments.value[this.index].set(x, y, x, y)
+    this.touched[this.index] = now
     this.connected = false
+    this.uniforms.uHovering.value = false
   }
 
   paint(x: number, y: number, now: number) {
+    this.uniforms.uHoverPoint.value.set(x, y)
+    this.uniforms.uHovering.value = true
     const segments = this.uniforms.uSegments.value
     const previous = segments[this.index]
     const join = this.connected && now - this.touched[this.index] < 220

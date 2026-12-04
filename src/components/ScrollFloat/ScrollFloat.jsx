@@ -45,6 +45,7 @@ const getDelays = (count, order, stagger) => {
 
 const ScrollFloat = ({
   children,
+  id,
   scrollContainerRef,
   triggerSelector,
   containerClassName = '',
@@ -241,6 +242,7 @@ const ScrollFloat = ({
 
   return (
     <h2
+      id={id}
       ref={containerRef}
       className={`scroll-float ${effect === 'float' ? '' : 'scroll-float--open'} ${containerClassName}`}
     >

@@ -1,0 +1,40 @@
+﻿Journey model credits
+
+The Education stop features an original academic pavilion designed for this portfolio. The shop depicts a corner building in Cork, Ireland.
+
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Shop: Cork Corner Shop 1 [Ireland], by Lost Gecko
+https://sketchfab.com/3d-models/21818eaa4c1c402a82baf9031ebaa93a
+
+Computer: Apple Imac with magic keyboard, by Moonway 3D
+https://sketchfab.com/3d-models/340194d2c370464c9dc240252b1f2ce2
+
+Display: LG C9 OLED TV | Game Ready Model, by 4DS Artwork
+https://sketchfab.com/3d-models/a0f8cb83918e41649bc106a728397e2c
+
+3D printer: Prusa I3 MK3 V2, by simkellar
+https://sketchfab.com/3d-models/3392515bb22d4c39805a1f23689d5e85
+
+The above model files were obtained from the Objaverse archive. Adaptations include mesh simplification, texture resizing, compression, orientation and placement in the scene. The computer keyboard was repositioned, and the TV displays a custom photo slideshow.
+
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Metal Office Desk by Ulan Cabanilla
+https://polyhaven.com/a/metal_office_desk
+
+Desk Lamp Arm 01 by Kuutti Siitonen and Yann Kervran
+https://polyhaven.com/a/desk_lamp_arm_01
+
+Dining Table by Aron Łyczek
+https://polyhaven.com/a/dining_table
+
+Classic Laptop by Arrangemonk
+https://polyhaven.com/a/classic_laptop
+
+Sheen Chair by Eric Chadwick, Wayfair (2020)
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair
+
+Furniture and equipment were scaled, simplified and combined into two workstations. The tablecloth was removed for the prototype bench.

@@ -9,32 +9,6 @@
   color: var(--skills-ink);
 }
 
-.skills-cover {
-  box-sizing: border-box;
-  display: grid;
-  align-items: center;
-  min-block-size: 100svh;
-  padding: var(--header-height) var(--skills-gutter);
-}
-
-.skills-cover .skills-title {
-  justify-self: stretch;
-  margin: 0;
-  padding-block: 0.07em;
-  overflow: visible;
-  font-size: clamp(2.75rem, 14.5vw, 16rem);
-}
-
-.skills-title .scroll-float-text {
-  display: block;
-  font-size: inherit;
-  font-weight: 850;
-  letter-spacing: -0.038em;
-  line-height: 0.86;
-  text-transform: uppercase;
-  white-space: pre-line;
-}
-
 .skills-inventory {
   position: relative;
   z-index: 1;
@@ -50,18 +24,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .skills-cover {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 2;
-    pointer-events: none;
-  }
-
   .skills-inventory {
     display: grid;
     align-content: center;
     min-block-size: 100svh;
-    margin-block-start: calc(62svh + var(--skills-title-exit-scroll));
   }
 }
 

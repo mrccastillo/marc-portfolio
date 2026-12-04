@@ -2,6 +2,7 @@ import {
   Component,
   Suspense,
   lazy,
+  memo,
   useCallback,
   useEffect,
   useRef,
@@ -9,12 +10,13 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ReactNode } from 'react'
+import ScrollTitleCover from '../ScrollFloat/ScrollTitleCover'
 import { JourneyScroll } from './scroll'
-import { destinations, itinerary } from './destinations'
+import { destinations, hackathonPhotos, itinerary } from './destinations'
 import type { Destination } from './destinations'
 import './journey.css'
 
-const Scene = lazy(() => import('./JourneyScene'))
+const Scene = memo(lazy(() => import('./JourneyScene')))
 const reduced = '(prefers-reduced-motion: reduce), (max-height: 470px)'
 const narrow = '(max-width: 740px)'
 function useMedia(query: string) {
@@ -53,7 +55,12 @@ function FieldNote({ stop, overlay = false }: { stop: Destination; overlay?: boo
       <div className="journey-copy">
         <p className="journey-period">{stop.period}</p>
         {overlay ? stop.label !== stop.title && <p className="journey-caption">{stop.title}</p> : <h3>{stop.title}</h3>}
-        <p className="journey-story">{stop.story}</p>
+        {stop.story && <p className="journey-story">{stop.story}</p>}
+        {stop.id === 'demo' && !overlay && (
+          <div className="journey-reader-photos">
+            {hackathonPhotos.map(photo => <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" />)}
+          </div>
+        )}
       </div>
     </article>
   )
@@ -80,8 +87,10 @@ export default function PortfolioExperience() {
     const update = () => {
       frame = 0
       const rect = root.getBoundingClientRect()
-      const p = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height - sticky.clientHeight)))
-      signal.seek(p)
+      const stageHeight = sticky.clientHeight
+      const openingProgress = Math.max(0, Math.min(1, -rect.top / Math.max(1, stageHeight)))
+      const p = Math.max(0, Math.min(1, (-rect.top - stageHeight) / Math.max(1, rect.height - 2 * stageHeight)))
+      signal.seek(p, openingProgress)
 
       const stop = itinerary(p)
       sticky.style.setProperty('--note-opacity', String(stop.opacity))
@@ -96,7 +105,7 @@ export default function PortfolioExperience() {
         setEntered(true)
         schedule()
       }
-    })
+    }, { rootMargin: '80% 0px' })
     observer.observe(root)
     const resize = new ResizeObserver(schedule)
     resize.observe(root)
@@ -112,12 +121,8 @@ export default function PortfolioExperience() {
     }
   }, [staticMode, fail, signal])
   return (
-    <section id="paper-journey" aria-labelledby="journey-title">
-      <header className="journey-intro">
-        <h2 id="journey-title">How I got here</h2>
-        <p>I started freelancing in 2023. Along the way, I studied computer science, co-founded businesses, and found a team to build startups with.</p>
-        {!staticMode && <small>Scroll to watch each milestone take shape <span aria-hidden="true">↓</span></small>}
-      </header>
+    <section className="scroll-title-section" id="paper-journey" aria-labelledby="journey-title">
+      <ScrollTitleCover id="journey-title">{'Tracing my\nown path'}</ScrollTitleCover>
       <div ref={section} className={'architecture-journey' + (staticMode ? ' architecture-journey--reading' : '')}>
         {staticMode ? (
           <div className="journey-reader">
@@ -136,7 +141,10 @@ export default function PortfolioExperience() {
                 </SceneBoundary>
               )}
             </div>
-            {note >= 0 && (
+            {note >= 0 && destinations[note].id === 'demo' && (
+              <p className="journey-sr-only">Hackathon photo slideshow. {destinations[note].period}. {hackathonPhotos.map(photo => photo.alt).join(' ')}</p>
+            )}
+            {note >= 0 && destinations[note].id !== 'demo' && (
               <div className="journey-annotation">
                 <FieldNote stop={destinations[note]} overlay />
               </div>
@@ -144,6 +152,9 @@ export default function PortfolioExperience() {
           </div>
         )}
       </div>
+      <footer className="journey-credits">
+        <a href={import.meta.env.BASE_URL + 'models/journey/credits.txt'}>3D model credits</a>
+      </footer>
     </section>
   )
 }

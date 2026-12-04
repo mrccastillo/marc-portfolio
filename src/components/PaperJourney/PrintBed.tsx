@@ -3,15 +3,17 @@ import type { ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { DoubleSide, Group, Material, Mesh, MeshDepthMaterial, RGBADepthPacking, Vector3, Vector4 } from 'three'
 import type { JourneyScroll } from './scroll'
-import { smooth } from './destinations'
+import { itinerary, screenFocus, smooth } from './destinations'
 import bayer from '../DitherVeil/bayer.glsl?raw'
 import { RevealTrail, trailShader } from './RevealTrail'
 
 // An odd number of alternating strokes leaves the bridge in its right-hand dock.
 const passes = 7
-const course = 0.24
+const course = 0.28
 const travel = 6.86
 const printEnd = 0.215
+const dockedAt = printEnd + 0.032
+const returnStartsAt = 0.79
 
 export function PrintBed() {
   return (
@@ -50,7 +52,7 @@ export function PrintBed() {
 
 // The same build front cuts both the visible surfaces and the directional shadow map.
 // x = carriage position, y = travel direction, z = preceding layer height, w = course height.
-function applyPrintShader(material: Material, stroke: Vector4, surface: boolean, veil?: RevealTrail, ceiling?: { value: number }) {
+function applyPrintShader(material: Material, stroke: Vector4, surface: boolean, veil?: RevealTrail, ceiling?: { value: number }, displayReveal?: { value: number }) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uStroke = { value: stroke }
     shader.vertexShader = 'varying vec2 vBedXY;\n' + shader.vertexShader.replace(
@@ -82,17 +84,18 @@ function applyPrintShader(material: Material, stroke: Vector4, surface: boolean,
     )
     if (veil) {
       Object.assign(shader.uniforms, veil.uniforms)
+      shader.uniforms.uDisplayReveal = displayReveal ?? { value: 0 }
       // Quantize the lit, tone-mapped image so carvings and cast shadows become ink.
-      shader.fragmentShader = bayer + trailShader + '\n' + shader.fragmentShader.replace(
+      shader.fragmentShader = bayer + trailShader + '\nuniform float uDisplayReveal;\n' + shader.fragmentShader.replace(
         '#include <colorspace_fragment>',
         `#include <colorspace_fragment>
         vec2 pixel = gl_FragCoord.xy / uPixelRatio;
         vec2 cell = floor(pixel);
         float lightness = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        float grade = pow(smoothstep(0.16, 0.94, lightness), 1.4) * 4.0;
-        float tone = (floor(grade) + step(bayer(cell), fract(grade))) / 4.0;
-        vec3 ink = mix(vec3(0.094, 0.094, 0.106), vec3(1.0), tone);
-        float reveal = trailMask(pixel);
+        float grade = clamp(lightness, 0.0, 1.0) * 6.0;
+        float tone = (floor(grade) + step(bayer(cell), fract(grade))) / 6.0;
+        vec3 ink = mix(vec3(0.094, 0.094, 0.106), vec3(0.94), tone);
+        float reveal = max(trailMask(pixel), uDisplayReveal);
         gl_FragColor.rgb = mix(ink, gl_FragColor.rgb, max(hot, step(bayer(cell.yx), reveal)));`,
       )
     }
@@ -112,8 +115,10 @@ export function PrintAssembly({ signal, stations, children }: {
   const lamp = useRef<Mesh>(null)
   const head = useRef<Group>(null)
   const stroke = useRef(new Vector4(-travel, 1, -0.002, course))
-  const ceiling = useRef({ value: 1.06 })
+  const ceiling = useRef({ value: 1.27 })
+  const displayReveal = useRef({ value: 0 })
   const veil = useRef(new RevealTrail())
+  const lastPrinterProgress = useRef(-1)
   const { gl, invalidate } = useThree()
 
   useEffect(() => {
@@ -125,23 +130,32 @@ export function PrintAssembly({ signal, stations, children }: {
       invalidate()
     }
     function lift() {
-      veil.current.lift()
+      veil.current.lift(performance.now())
+      invalidate()
     }
+    function release(event: PointerEvent) {
+      if (event.pointerType === 'touch') lift()
+    }
+    stage.addEventListener('pointerenter', reveal, { passive: true })
     stage.addEventListener('pointermove', reveal, { passive: true })
     stage.addEventListener('pointerdown', reveal, { passive: true })
     stage.addEventListener('pointerleave', lift)
     stage.addEventListener('pointercancel', lift)
-    stage.addEventListener('pointerup', lift)
+    stage.addEventListener('pointerup', release)
+    window.addEventListener('blur', lift)
     return () => {
+      stage.removeEventListener('pointerenter', reveal)
       stage.removeEventListener('pointermove', reveal)
       stage.removeEventListener('pointerdown', reveal)
       stage.removeEventListener('pointerleave', lift)
       stage.removeEventListener('pointercancel', lift)
-      stage.removeEventListener('pointerup', lift)
+      stage.removeEventListener('pointerup', release)
+      window.removeEventListener('blur', lift)
     }
   }, [gl, invalidate])
 
   useLayoutEffect(() => {
+    lastPrinterProgress.current = -1
     const surfaceCopies = new Map<Material, Material>()
     const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide })
     applyPrintShader(depth, stroke.current, false)
@@ -154,7 +168,7 @@ export function PrintAssembly({ signal, stations, children }: {
       const material = original.clone()
       material.side = DoubleSide
       const limit = original.name === 'workbench' ? ceiling.current : undefined
-      applyPrintShader(material, stroke.current, true, original.name === 'print-plinth' ? undefined : veil.current, limit)
+      applyPrintShader(material, stroke.current, true, original.name === 'print-plinth' ? undefined : veil.current, limit, original.name === 'screen-pixels' ? displayReveal.current : undefined)
       surfaceCopies.set(original, material)
       return material
     }
@@ -177,16 +191,24 @@ export function PrintAssembly({ signal, stations, children }: {
     }
   }, [children])
 
-  useFrame(() => {
+  useFrame(({ gl }) => {
     if (!bridge.current || !beam.current || !struts.current || !lamp.current || !head.current) return
     const p = signal.progress
+    const stop = itinerary(p)
+    displayReveal.current.value = screenFocus(stop.index, stop.local)
     if (veil.current.update(performance.now(), gl.getPixelRatio())) invalidate()
+    // During the tour only the camera and the unlit route marker move.
+    // Reuse the parked printer's transforms and shadow map in both scroll directions.
+    const printerProgress = p >= dockedAt && p <= returnStartsAt ? dockedAt : p
+    if (printerProgress === lastPrinterProgress.current) return
+    lastPrinterProgress.current = printerProgress
+    gl.shadowMap.needsUpdate = true
     const position = Math.min(1, p / printEnd) * passes
     const pass = Math.min(passes - 1, Math.floor(position))
     const phase = position - pass
     const direction = pass % 2 === 0 ? 1 : -1
     const x = direction * travel * (2 * smooth(phase) - 1)
-    const dock = smooth((p - printEnd) / 0.032)
+    const dock = smooth((p - printEnd) / (dockedAt - printEnd))
     // Lift at the ends of the rails, clear each course, then lower into the dock.
     const lift = 0.56 + course * (pass + smooth((phase - 0.9) / 0.1))
     const height = lift * (1 - dock) + 0.27 * dock
@@ -207,9 +229,9 @@ export function PrintAssembly({ signal, stations, children }: {
     stroke.current.set(x, direction, p >= printEnd ? 100 : pass * course - 0.002, course)
     // Return to the team's prototype for one last course. The print stays open at the exit.
     const lastStation = stations[stations.length - 1]
-    const returnToBench = smooth((p - 0.79) / 0.065)
+    const returnToBench = smooth((p - returnStartsAt) / 0.065)
     const finish = smooth((p - 0.855) / 0.145)
-    const layer = 1.06 + finish * 0.11
+    const layer = 1.27 + finish * 0.35
     ceiling.current.value = layer
     if (returnToBench > 0) {
       const toolX = lastStation.x + 0.55 + Math.cos(finish * 2 * Math.PI) * 0.19

@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from 'react'
 
 export default function ScrollFloat(props: {
   children: ReactNode
+  id?: string
   scrollContainerRef?: RefObject<HTMLElement | null>
   triggerSelector?: string
   containerClassName?: string

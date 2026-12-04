@@ -1,0 +1,39 @@
+.scroll-title-cover {
+  box-sizing: border-box;
+  color: #18181b;
+  display: grid;
+  align-items: center;
+  min-block-size: 100svh;
+  padding: var(--header-height) clamp(1.25rem, 4.5vw, 5rem);
+}
+
+.scroll-title-cover .scroll-float {
+  justify-self: stretch;
+  margin: 0;
+  padding-block: 0.07em;
+  overflow: visible;
+  font-size: clamp(2.75rem, 14.5vw, 16rem);
+}
+
+.scroll-title-cover .scroll-float-text {
+  display: block;
+  font-size: inherit;
+  font-weight: 850;
+  letter-spacing: -0.038em;
+  line-height: 0.86;
+  text-transform: uppercase;
+  white-space: pre-line;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-title-cover {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .scroll-title-cover + * {
+    margin-block-start: 120svh;
+  }
+}

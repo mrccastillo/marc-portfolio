@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { applyProps, Canvas, useFrame, useThree } from '@react-three/fiber'
-import { DoubleSide, Group, PMREMGenerator, Vector3 } from 'three'
+import { applyProps, Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { Group, Mesh, PCFShadowMap, PMREMGenerator, Vector3, VSMShadowMap } from 'three'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import HackathonScreen from './HackathonScreen'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { PrintAssembly, PrintBed } from './PrintBed'
 import { createFlight } from './flight'
-import { buildScene } from './architecture'
 import { printAtlas } from './atlas'
-import { destinations, routeStart, smooth } from './destinations'
+import { destinations, panelCenter, routeStart, screenFocus, smooth } from './destinations'
 
 import type { JourneyScroll } from './scroll'
+const stationFiles = {
+  campus: 'academic-pavilion', studio: 'workstation', demo: 'oled', shop: 'corner-shop', workbench: 'prototype-studio',
+}
+const stationUrls = destinations.map(stop => import.meta.env.BASE_URL + 'models/journey/' + stationFiles[stop.id] + '.glb')
+
 function StudioLight() {
   const { gl, scene, invalidate } = useThree()
   useEffect(() => {
@@ -33,7 +40,14 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
   const { invalidate, size, camera } = useThree()
   const flight = useMemo(() => createFlight(compact), [compact])
   const atlas = useMemo(() => printAtlas(flight, compact), [flight, compact])
-  const models = useMemo(() => destinations.map(stop => buildScene(stop.id)), [])
+  const assets = useLoader(GLTFLoader, stationUrls, loader => loader.setMeshoptDecoder(MeshoptDecoder))
+  const models = useMemo(() => assets.map(asset => {
+    const model = asset.scene.clone()
+    model.traverse(part => {
+      if (part instanceof Mesh) part.castShadow = part.receiveShadow = true
+    })
+    return model
+  }), [assets])
   const vectors = useMemo(
     () => ({
       eye: new Vector3(),
@@ -51,13 +65,12 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
     return () => signal.removeEventListener('change', draw)
   }, [signal, invalidate])
   useEffect(() => () => atlas.dispose(), [atlas])
-  useEffect(() => () => models.forEach(model => model.dispose()), [models])
 
   useFrame(() => {
-    if (!marker.current || !('setViewOffset' in camera)) return
+    if (!marker.current || !('fov' in camera)) return
     const p = signal.progress
     const settle = smooth(p / 0.13)
-    const { index, travel, point } = flight.sample(p)
+    const { index, local, travel, point } = flight.sample(p)
     marker.current.position.set(point.x, 0.009, point.z)
     // Keep the map in frame on narrow screens, then dolly into the route.
     const aspect = size.width / size.height
@@ -67,6 +80,20 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
     if (compact) offset.set(13.8, 11.8, 2.8)
     else offset.set(3.3, 10.3, 12.4)
     eye.copy(offset).multiplyScalar(overview * (1.06 - 0.06 * settle))
+    if (signal.openingProgress < 1) {
+      const descend = smooth(signal.openingProgress / 0.48)
+      const tilt = smooth((signal.openingProgress - 0.3) / 0.7)
+      // Rotate the plan on portrait screens so its long side follows the viewport.
+      const planSpan = compact ? Math.max(14.12, 8.66 / aspect) : Math.max(8.66, 14.12 / aspect)
+      const planHeight = Math.max(eye.y, planSpan * 0.54 / Math.tan(camera.fov * Math.PI / 360))
+      const overviewYaw = Math.atan2(eye.x, eye.z)
+      const planYaw = compact ? Math.PI / 2 : 0
+      const yaw = planYaw + (overviewYaw - planYaw) * tilt
+      // A tiny horizontal offset gives lookAt a stable up direction at the pole.
+      const run = 0.0001 + (Math.hypot(eye.x, eye.z) - 0.0001) * tilt
+      const height = planHeight * (1.12 - 0.12 * descend)
+      eye.set(run * Math.sin(yaw), height + (eye.y - height) * tilt, run * Math.cos(yaw))
+    }
     look.set(0, 0, 0)
     previous.copy(flight.locations[Math.max(0, index - 1)])
     focus.copy(previous).lerp(flight.locations[index], travel)
@@ -82,17 +109,29 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
     const yaw = start + Math.atan2(Math.sin(delta), Math.cos(delta)) * travel
     const radius = Math.hypot(ax, az) * (1 - travel) + Math.hypot(bx, bz) * travel
     offset.set(radius * Math.sin(yaw), ay * (1 - travel) + by * travel, radius * Math.cos(yaw))
-    offset.multiplyScalar(compact ? Math.max(1.55, 1.14 / aspect) : 1.18)
+    offset.multiplyScalar(compact ? Math.max(1.55, 1.14 / aspect) : Math.max(1.18, 2.05 / aspect))
     offset.setY(offset.y + 0.85 * flying)
     eye.lerp(offset.add(focus), follow)
     look.lerp(focus, follow)
+    // Frame the entire display through its slideshow, including on portrait screens.
+    const displayFocus = screenFocus(index, local)
+    if (displayFocus > 0) {
+      const target = previous.copy(flight.locations[index])
+      target.y += 0.082 + panelCenter.y
+      target.z -= panelCenter.z // The display faces the rear aisle.
+      const distance = Math.max(2.48, (compact ? 3.57 : 6.15) / aspect)
+      look.lerp(target, displayFocus)
+      eye.lerp(target.add(offset.set(0, 0.025, -distance)), displayFocus)
+    }
     camera.position.copy(eye)
     camera.lookAt(look)
+    const horizontalOffset = (lastStop.desktopViewOffset ?? 0.21) * (1 - travel)
+      + (nextStop.desktopViewOffset ?? 0.21) * travel
     camera.setViewOffset(
       size.width,
       size.height,
-      compact ? 0 : -size.width * 0.16 * follow,
-      compact ? -size.height * 0.14 * follow : 0,
+      compact ? 0 : -size.width * horizontalOffset * follow * (1 - displayFocus),
+      compact ? -size.height * 0.14 * follow * (1 - displayFocus) : 0,
       size.width,
       size.height,
     )
@@ -110,21 +149,20 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
           <planeGeometry args={[14, 8.5]} />
           <meshBasicMaterial map={atlas} transparent depthWrite={false} />
         </mesh>
-          <PrintAssembly signal={signal} stations={flight.locations}>
-            {destinations.map(({ id }, i) => (
-              <group key={id} position={flight.locations[i]}>
-                <mesh position-y={0.041} castShadow receiveShadow>
-                  <boxGeometry args={[flight.widths[i], 0.082, 1.8]} />
-                  <meshStandardMaterial name="print-plinth" color="#c7c6bf" roughness={0.88} />
-                </mesh>
-                <group position-y={0.082}>
-                  <mesh geometry={models[i]} rotation-y={id === 'shop' ? Math.PI : id === 'demo' ? Math.PI / 2 : 0} castShadow receiveShadow>
-                    <meshStandardMaterial name={id} vertexColors roughness={0.82} side={DoubleSide} />
-                  </mesh>
-                </group>
+        <PrintAssembly signal={signal} stations={flight.locations}>
+          {destinations.map(({ id }, i) => (
+            <group key={id} position={flight.locations[i]}>
+              <mesh position-y={0.041} castShadow receiveShadow>
+                <boxGeometry args={[flight.widths[i], 0.082, 1.8]} />
+                <meshStandardMaterial name="print-plinth" color="#c7c6bf" roughness={0.88} />
+              </mesh>
+              <group position-y={0.082} rotation-y={id === 'demo' || id === 'shop' ? Math.PI : 0}>
+                <primitive object={models[i]} />
+                {id === 'demo' && <HackathonScreen signal={signal} />}
               </group>
-            ))}
-          </PrintAssembly>
+            </group>
+          ))}
+        </PrintAssembly>
         <group ref={marker}>
           <mesh rotation-x={-Math.PI / 2}>
             <circleGeometry args={[0.067, 32]} />
@@ -145,7 +183,7 @@ export default function JourneyScene({ signal, compact }: { signal: JourneyScrol
     <Canvas
       aria-hidden="true"
       frameloop="demand"
-      shadows={compact ? 'percentage' : 'variance'}
+      shadows={{ type: compact ? PCFShadowMap : VSMShadowMap, autoUpdate: false }}
       dpr={[1, compact ? 1.3 : 1.6]}
       camera={{ fov: 42, near: 0.1, far: 140 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}

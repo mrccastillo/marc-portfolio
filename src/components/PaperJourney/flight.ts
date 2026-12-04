@@ -43,9 +43,9 @@ export function createFlight(compact: boolean) {
     stops,
     legs,
     sample(progress: number) {
-      const { index, travel } = itinerary(progress)
+      const { index, local, travel } = itinerary(progress)
       legs[index].getPoint(travel, point)
-      return { point, index, travel }
+      return { point, index, local, travel }
     },
   }
 }
