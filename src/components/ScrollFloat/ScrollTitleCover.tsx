@@ -22,7 +22,7 @@ export default function ScrollTitleCover({ children, id, tech = false }: { child
           scrub: true,
         },
       })
-        .to(title, { scale: 0.58, opacity: 0.12, duration: 0.62 })
+        .to(title, { scale: 0.58, opacity: tech ? 0.6 : 0.12, duration: 0.62 })
         .to(title, { scale: 0.46, ...(tech ? { autoAlpha: 0 } : { opacity: 0 }), duration: 0.46 })
     })
     return () => media.revert()
