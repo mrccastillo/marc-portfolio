@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
 
 import './DitherVeil.css';
+import bayer from './bayer.glsl?raw';
 
 const DEFAULT_SRC = 'https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop';
 
@@ -277,12 +278,7 @@ uniform float uBurstWidth;
 in vec2 vUv;
 out vec4 fragColor;
 
-float bayer(vec2 cell) {
-  ivec2 p = ivec2(mod(cell, 8.0));
-  int v = p.x ^ p.y;
-  int m = ((v & 1) << 5) | ((p.y & 1) << 4) | ((v & 2) << 2) | ((p.y & 2) << 1) | ((v & 4) >> 1) | ((p.y & 4) >> 2);
-  return (float(m) + 0.5) / 64.0;
-}
+${bayer}
 
 float blueNoise(vec2 cell) {
   return (texelFetch(tNoise, ivec2(mod(cell, 64.0)), 0).r * 255.0 + 0.5) / 256.0;

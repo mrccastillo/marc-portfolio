@@ -10,6 +10,7 @@ import DitherVeil from './components/DitherVeil/DitherVeil.jsx'
 import GooeyNav from './components/GooeyNav/GooeyNav.jsx'
 import ScrollReveal from './components/ScrollReveal/ScrollReveal.jsx'
 import SkillsSection from './components/SkillsSection'
+import PortfolioExperience from './components/PaperJourney/PortfolioExperience'
 import StaggeredMenu from './components/StaggeredMenu/StaggeredMenu.jsx'
 import TestimonialsSection from './components/TestimonialsSection'
 import VariableProximity from './components/VariableProximity/VariableProximity'
@@ -396,6 +397,7 @@ function Portfolio() {
         </div>
 
         <AboutSection />
+        <PortfolioExperience />
 
         <TestimonialsSection />
 
