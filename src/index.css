@@ -101,8 +101,7 @@ body {
   text-wrap: balance;
 }
 
-.home-resume,
-.work-project-links a {
+.home-resume {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.5;
@@ -201,21 +200,19 @@ main > section:last-child {
 
 .about-surface {
   display: grid;
-  align-items: center;
+  grid-template-columns: minmax(0, 94rem);
+  place-content: center;
   box-sizing: border-box;
   padding: calc(var(--header-height) + 2rem) clamp(1.25rem, 4vw, 5rem) 3rem;
   background: #fff;
   color: #18181b;
 }
 
-.about-surface > .scroll-reveal {
+.about-content > .scroll-reveal {
   margin: 0;
 }
 
 .about-surface .about-statement {
-  inline-size: 100%;
-  max-inline-size: 94rem;
-  margin: 0 auto;
   font-size: clamp(1.25rem, 3.25vw, 3.75rem);
   font-weight: 260;
   line-height: 1.07;
@@ -258,8 +255,8 @@ main > section:last-child {
       animation-range: entry;
     }
 
-    .about-surface > .scroll-reveal {
-      animation: about-text-exit 1s ease-in-out both;
+    .about-surface > .about-content {
+      animation: about-exit 1s ease-in-out both;
       animation-timeline: --about-view;
       animation-range: contain calc(var(--about-exit-start) / var(--about-pinned-scroll) * 100%) contain 100%;
     }
@@ -269,7 +266,7 @@ main > section:last-child {
       to { translate: 0 0; }
     }
 
-    @keyframes about-text-exit {
+    @keyframes about-exit {
       from { translate: 0 0; }
       to { translate: 0 -100dvh; }
     }

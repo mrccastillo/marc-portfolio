@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import AboutStack from './components/AboutStack'
+import CountUp from './components/CountUp/CountUp.jsx'
 import Crosshair from './components/Crosshair/Crosshair.jsx'
 import DitherVeil from './components/DitherVeil/DitherVeil.jsx'
 import GooeyNav from './components/GooeyNav/GooeyNav.jsx'
@@ -58,6 +60,57 @@ function isMobileNav() {
 
 function getInitialActiveIndex() {
   return Math.max(0, navItems.findIndex(({ href }) => href === window.location.hash))
+}
+
+const AboutRevealContext = createContext(false)
+
+function AboutCountUp({ to, prefix }: { to: number; prefix?: string }) {
+  const revealed = useContext(AboutRevealContext)
+  return <CountUp to={to} prefix={prefix} duration={1} trigger="load" startWhen={revealed} />
+}
+
+function AboutSection() {
+  const [revealed, setRevealed] = useState(false)
+
+  // Keep the reveal mounted with the same words while the counters update.
+  const section = useMemo(() => (
+    <section className="about-section" id="about" aria-label="About" tabIndex={-1}>
+      <div className="about-surface">
+        <div className="about-content">
+          <ScrollReveal
+            as="p"
+            triggerSelector="#about"
+            textClassName="about-statement"
+            highlightColor="#6366f1"
+            mode="scrub"
+            splitBy="words"
+            effect="fade"
+            stagger={0.5}
+            duration={0.8}
+            smoothing={0}
+            baseOpacity={0.1}
+            baseRotation={0}
+            baseOffset={37}
+            enableBlur
+            blurStrength={4}
+            wordAnimationStart={getAboutRevealStart}
+            wordAnimationEnd={getAboutRevealEnd}
+            rotationEnd={getAboutRevealEnd}
+            onRevealComplete={() => setRevealed(true)}
+          >
+            A student, <strong>software developer, and co-founder</strong> passionate about building ideas into impactful products.
+            Focused on creating digital solutions that drive business growth, solve real-world problems, and turn opportunities into reality.
+            Contributed to over{' '}
+            <strong><AboutCountUp to={3.5} prefix="₱" /> million in business revenue</strong>
+            {' '}and helped serve more than{' '}
+            <strong><AboutCountUp to={650} /> customers</strong> through technology, innovation, and execution.
+          </ScrollReveal>
+        </div>
+      </div>
+    </section>
+  ), [])
+
+  return <AboutRevealContext value={revealed}>{section}</AboutRevealContext>
 }
 
 function App() {
@@ -321,35 +374,8 @@ function App() {
           <WorkSection lenisRef={lenisRef} githubProfileUrl={githubProfileUrl} />
         </div>
 
-        <section className="about-section" id="about" aria-label="About" tabIndex={-1}>
-          <div className="about-surface">
-            <ScrollReveal
-              as="p"
-              triggerSelector="#about"
-              textClassName="about-statement"
-              highlightColor="#6366f1"
-              mode="scrub"
-              splitBy="words"
-              effect="fade"
-              stagger={0.5}
-              duration={0.8}
-              smoothing={0}
-              baseOpacity={0.1}
-              baseRotation={0}
-              baseOffset={37}
-              enableBlur
-              blurStrength={4}
-              wordAnimationStart={getAboutRevealStart}
-              wordAnimationEnd={getAboutRevealEnd}
-              rotationEnd={getAboutRevealEnd}
-            >
-              A student, <strong>software developer, and co-founder</strong> passionate about building ideas into impactful products.
-              Focused on creating digital solutions that drive business growth, solve real-world problems, and turn opportunities into reality.
-              Contributed to over <strong>₱3.5 million in business revenue</strong> and helped serve more than{' '}
-              <strong>650 customers</strong> through technology, innovation, and execution.
-            </ScrollReveal>
-          </div>
-        </section>
+        <AboutSection />
+        <AboutStack />
 
         <TestimonialsSection />
 

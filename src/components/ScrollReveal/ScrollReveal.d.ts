@@ -22,6 +22,7 @@ export default function ScrollReveal(props: {
   rotationEnd?: ScrollEnd
   wordAnimationStart?: (trigger: HTMLElement) => string | undefined
   wordAnimationEnd?: ScrollEnd
+  onRevealComplete?: () => void
   containerClassName?: string
   textClassName?: string
 }): ReactNode

@@ -23,7 +23,7 @@ const easeBack = (value, overshoot) => {
 const glowAt = t => (t <= 0 || t >= 1 ? 0 : t < 0.35 ? smooth(t / 0.35) : 1 - smooth((t - 0.35) / 0.65));
 const isText = part => typeof part === 'string' || typeof part === 'number';
 const isEmphasis = part =>
-  isValidElement(part) && part.type === 'strong' && Children.toArray(part.props.children).every(isText);
+  isValidElement(part) && part.type === 'strong';
 
 const paintPiece = (piece, t, look) => {
   let reveal = t;
@@ -69,6 +69,22 @@ const splitIntoPieces = (text, splitBy, key = '') => text.split(/(\s+)/).map((wo
   )
 );
 
+const splitPart = (part, splitBy, key) => {
+  if (isText(part)) return splitIntoPieces(String(part), splitBy, key);
+  if (isEmphasis(part)) {
+    const children = Children.toArray(part.props.children);
+    return cloneElement(part, { key }, children.every(isText)
+      ? splitIntoPieces(children.join(''), splitBy, key)
+      : children.map((child, index) => splitPart(child, splitBy, `${key}-${index}`))
+    );
+  }
+  return (
+    <span className="scroll-reveal-word" key={key}>
+      <span className="scroll-reveal-piece">{part}</span>
+    </span>
+  );
+};
+
 export default function ScrollReveal({
   as: Tag = 'h2',
   children,
@@ -90,10 +106,12 @@ export default function ScrollReveal({
   textClassName = '',
   rotationEnd = 'bottom bottom',
   wordAnimationStart,
-  wordAnimationEnd = 'bottom bottom'
+  wordAnimationEnd = 'bottom bottom',
+  onRevealComplete
 }) {
   const containerRef = useRef(null);
   const textRef = useRef(null);
+  const completedRef = useRef(false);
 
   const { text, splitText } = useMemo(() => {
     const parts = Children.toArray(children);
@@ -103,10 +121,7 @@ export default function ScrollReveal({
     }
     // Preserve bold text while revealing its words in the same sequence as the paragraph.
     if (splitBy !== 'chars' && parts.every(part => isText(part) || isEmphasis(part))) {
-      const splitText = parts.map((part, index) => isText(part)
-        ? splitIntoPieces(String(part), splitBy, index)
-        : cloneElement(part, {}, splitIntoPieces(Children.toArray(part.props.children).join(''), splitBy, index))
-      );
+      const splitText = parts.map((part, index) => splitPart(part, splitBy, index));
       return { text: null, splitText };
     }
     return { text: null, splitText: null };
@@ -134,6 +149,13 @@ export default function ScrollReveal({
       highlightColor
     };
     const mm = gsap.matchMedia();
+    const complete = () => {
+      if (completedRef.current) return;
+      completedRef.current = true;
+      onRevealComplete?.();
+    };
+
+    mm.add('(prefers-reduced-motion: reduce)', complete);
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const order = pieces.map((_, index) => index);
@@ -160,11 +182,12 @@ export default function ScrollReveal({
       const render = () => {
         const at = state.p * total();
         pieces.forEach((piece, index) => {
-          const t = clamp01((at - order[index] * gap) / span);
+          const t = state.p === 1 ? 1 : clamp01((at - order[index] * gap) / span);
           if (t === last[index]) return;
           last[index] = t;
           paintPiece(piece, t, look);
         });
+        if (state.p === 1) complete();
       };
 
       measure();
@@ -260,7 +283,7 @@ export default function ScrollReveal({
   }, [
     scrollContainerRef, triggerSelector, splitText, splitBy, effect, mode, duration, highlightColor,
     enableBlur, baseOpacity, baseRotation, blurStrength, baseOffset, stagger, smoothing, rotationEnd, wordAnimationStart,
-    wordAnimationEnd
+    wordAnimationEnd, onRevealComplete
   ]);
 
   return (

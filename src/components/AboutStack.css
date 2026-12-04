@@ -1,0 +1,49 @@
+.about-stack {
+  min-inline-size: 0;
+  padding: clamp(2rem, 7svh, 5rem) clamp(1.25rem, 4vw, 5rem);
+  background: #fff;
+  color: #18181b;
+}
+
+.about-stack .logoloop {
+  max-inline-size: 94rem;
+  margin-inline: auto;
+}
+
+.about-stack .logoloop[data-labels='below'] .logoloop__label {
+  font-size: 1.03125rem;
+  color: #52525b;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-stack .logoloop {
+    mask-image: none !important;
+    pointer-events: none;
+  }
+
+  .about-stack .logoloop__list[aria-hidden='true'] {
+    display: none;
+  }
+
+  .about-stack .logoloop__track {
+    width: 100%;
+    transform: none !important;
+  }
+
+  .about-stack .logoloop__list {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    justify-items: center;
+    gap: 1rem 0.5rem;
+  }
+
+  .about-stack .logoloop__item {
+    margin: 0;
+  }
+
+  .about-stack .logoloop[data-intro] .logoloop__item {
+    opacity: 1;
+  }
+}
