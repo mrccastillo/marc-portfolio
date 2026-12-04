@@ -135,7 +135,7 @@ export default function PortfolioExperience() {
   }, [staticMode, fail, signal])
   return (
     <section className="scroll-title-section" id="paper-journey" aria-labelledby="journey-title">
-      <ScrollTitleCover id="journey-title">{'Tracing my\nown path'}</ScrollTitleCover>
+      <ScrollTitleCover id="journey-title" tech>{'Tracing my\nown path'}</ScrollTitleCover>
       <div ref={section} className={'architecture-journey' + (staticMode ? ' architecture-journey--reading' : '')}>
         {staticMode ? (
           <div className="journey-reader">

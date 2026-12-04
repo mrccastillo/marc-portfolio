@@ -2,9 +2,10 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import ScrollFloat from './ScrollFloat.jsx'
+import TechText from '../TechText/TechText.jsx'
 import './ScrollTitleCover.css'
 
-export default function ScrollTitleCover({ children, id }: { children: string; id?: string }) {
+export default function ScrollTitleCover({ children, id, tech = false }: { children: string; id?: string; tech?: boolean }) {
   const coverRef = useRef<HTMLDivElement>(null)
   useGSAP(() => {
     const cover = coverRef.current
@@ -22,14 +23,22 @@ export default function ScrollTitleCover({ children, id }: { children: string; i
         },
       })
         .to(title, { scale: 0.58, opacity: 0.12, duration: 0.62 })
-        .to(title, { scale: 0.46, opacity: 0, duration: 0.46 })
+        .to(title, { scale: 0.46, ...(tech ? { autoAlpha: 0 } : { opacity: 0 }), duration: 0.46 })
     })
     return () => media.revert()
-  }, { scope: coverRef })
+  }, { scope: coverRef, dependencies: [tech], revertOnUpdate: true })
 
   return (
     <div className="scroll-title-cover" ref={coverRef}>
-      <ScrollFloat
+      {tech ? (
+        <h2 id={id} className="scroll-float scroll-title-tech">
+          <span aria-hidden="true" className="scroll-title-tech-canvas">
+            <TechText text={children.toUpperCase()} fontWeight={850} fontSize={256} letterSpacing={-0.038}
+              reveal="letter" dashLength={4} dashGap={2} specks={15} intro="none" clickKick sweep={false} />
+          </span>
+          <span className="scroll-float-text">{children}</span>
+        </h2>
+      ) : <ScrollFloat
         id={id}
         triggerSelector=".scroll-title-section"
         scrollStart="top 10%"
@@ -41,7 +50,7 @@ export default function ScrollTitleCover({ children, id }: { children: string; i
         smoothing={0}
       >
         {children}
-      </ScrollFloat>
+      </ScrollFloat>}
     </div>
   )
 }
