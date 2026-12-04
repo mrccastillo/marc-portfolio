@@ -9,24 +9,10 @@ export default function ScrollTitleCover({ children, id, tech = false }: { child
   const coverRef = useRef<HTMLDivElement>(null)
   useGSAP(() => {
     const cover = coverRef.current
-    const title = cover?.querySelector(tech ? '.scroll-title-tech' : 'h2')
-    const canvas = title?.querySelector('.scroll-title-tech-canvas')
+    const title = cover?.querySelector('h2')
     if (!cover || !title) return
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      if (canvas) {
-        gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: cover.parentElement,
-            start: 'top top-=50%',
-            end: 'top top-=58%',
-            scrub: true,
-          },
-        })
-          .to(title, { '--tech-text-mix': 1 }, 0)
-          .to(canvas, { autoAlpha: 1 }, 0)
-      }
       gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
@@ -61,13 +47,13 @@ export default function ScrollTitleCover({ children, id, tech = false }: { child
   return (
     <div className="scroll-title-cover" ref={coverRef}>
       {tech ? (
-        <div className="scroll-title-tech">
-          {heading}
+        <h2 id={id} className="scroll-float scroll-title-tech">
+          <span className="scroll-float-text">{children}</span>
           <span aria-hidden="true" className="scroll-title-tech-canvas">
             <TechText text={children.toUpperCase()} fontWeight={850} fontSize={256} letterSpacing={-0.038}
-              reveal="letter" dashLength={4} dashGap={2} specks={15} intro="none" clickKick sweep={false} />
+              reveal="letter" dashLength={4} dashGap={2} specks={15} scrollFloat clickKick sweep={false} />
           </span>
-        </div>
+        </h2>
       ) : heading}
     </div>
   )

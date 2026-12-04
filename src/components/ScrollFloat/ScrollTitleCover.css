@@ -42,12 +42,10 @@
     position: absolute;
     inset: 0;
     pointer-events: auto;
-    opacity: 0;
-    visibility: hidden;
   }
 
-  .scroll-title-tech:has(.tech-text[data-ready]) > .scroll-float {
-    opacity: calc(1 - var(--tech-text-mix, 0));
+  .scroll-title-tech:has(.tech-text[data-ready]) > .scroll-float-text {
+    opacity: 0;
   }
   .scroll-title-cover {
     position: sticky;

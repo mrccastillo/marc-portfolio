@@ -10,5 +10,6 @@ export default function TechText(props: {
   reveal?: 'area' | 'letter' | 'off'
   clickKick?: boolean
   sweep?: boolean
+  scrollFloat?: boolean
   guides?: boolean
 }): React.JSX.Element

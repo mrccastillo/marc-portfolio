@@ -3,6 +3,7 @@
 // React Bits Tech Text, adapted for multiline wordmarks.
 // https://www.reactbits.dev/text-animations/tech-text
 import { useEffect, useRef } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import './TechText.css';
 
@@ -57,6 +58,7 @@ const TechText = ({
   draggable = true,
   bounce = 0.4,
   sweep = true,
+  scrollFloat = false,
   speed = 1,
   clickKick = true,
   intro = 'none',
@@ -110,7 +112,8 @@ const TechText = ({
     const scratchCtx = scratch.getContext('2d');
     if (!container || !canvas || !ctx || !scratchCtx) return undefined;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
     let width = 1;
     let height = 1;
     let dpr = 1;
@@ -134,6 +137,7 @@ const TechText = ({
     let introducing = false;
     let fontsReady = !document.fonts;
     let guideAlpha = 0;
+    let scrollProgress = scrollFloat && !reducedMotion ? 0 : 1;
     const kicks = [];
     const press = { x: 0, y: 0, time: 0, index: -1 };
     const pointer = { x: 0, y: 0, inside: false };
@@ -717,6 +721,32 @@ const TechText = ({
       last = now;
       const { ink, accent } = palette(s);
       const view = ensureLayout(s, ink);
+      if (scrollProgress < 1) {
+        introducing = true;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const stagger = 0.045;
+        const timelineLength = 1 + stagger * Math.max(0, glyphs.length - 1);
+        glyphs.forEach((glyph, index) => {
+          const linear = clamp01(scrollProgress * timelineLength - index * stagger);
+          const eased = 1 - (1 - linear) ** 3; // ScrollFloat's GSAP power2.out.
+          const remaining = 1 - eased;
+          const scaleX = 1 + (1.65 ** -0.43 - 1) * remaining;
+          const scaleY = 1 + 0.65 * remaining;
+          const x = (glyph.box.x1 + glyph.box.x2) * 0.5 * dpr;
+          const y = glyph.box.y1 * dpr;
+          ctx.globalAlpha = eased;
+          const lift = view.size * dpr * 0.86 * 0.96 * remaining;
+          ctx.setTransform(scaleX, 0, 0, scaleY, x * (1 - scaleX), y * (1 - scaleY) + lift);
+          blit(ctx, glyph.fill, 0, 0, 0, 0);
+        });
+        ctx.globalAlpha = 1;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        container.style.cursor = cursor = '';
+        container.dataset.ready = '';
+        return;
+      }
       const damping = 2 * Math.sqrt(SPRING) * (1 - clamp01(s.bounce) * 0.96);
 
       if (s.intro !== introKind) {
@@ -907,6 +937,27 @@ const TechText = ({
       raf = requestAnimationFrame(tick);
     };
     wakeRef.current = wake;
+    const trigger = scrollFloat && container.closest('.scroll-title-section');
+    let scrollTrigger;
+    const updateScroll = ({ progress }) => {
+      scrollProgress = progress;
+      wake();
+    };
+    const syncMotion = () => {
+      reducedMotion = motionQuery.matches;
+      scrollTrigger?.kill();
+      scrollTrigger = trigger && !reducedMotion ? ScrollTrigger.create({
+        trigger,
+        start: 'top 10%',
+        end: 'top top-=50%',
+        onUpdate: updateScroll,
+        onRefresh: updateScroll
+      }) : null;
+      scrollProgress = scrollTrigger?.progress ?? 1;
+      wake();
+    };
+    motionQuery.addEventListener('change', syncMotion);
+    syncMotion();
 
     const resize = () => {
       sizeDirty = true;
@@ -996,6 +1047,8 @@ const TechText = ({
 
     return () => {
       alive = false;
+      motionQuery.removeEventListener('change', syncMotion);
+      scrollTrigger?.kill();
       delete container.dataset.ready;
       cancelAnimationFrame(raf);
       wakeRef.current = () => {};
@@ -1013,7 +1066,7 @@ const TechText = ({
       container.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('contextrestored', invalidateLayout);
     };
-  }, []);
+  }, [scrollFloat]);
 
   return (
     <span ref={containerRef} className={`tech-text ${className}`.trim()} style={style} role="img" aria-label={text}>
