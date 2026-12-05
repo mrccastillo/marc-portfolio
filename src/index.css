@@ -101,7 +101,8 @@ body {
   text-wrap: balance;
 }
 
-.home-resume {
+.home-resume,
+.work-project-links a {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.5;

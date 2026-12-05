@@ -1,10 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type Lenis from 'lenis'
-import { FaGithub } from 'react-icons/fa'
-import { FiExternalLink } from 'react-icons/fi'
-import CircularCarousel from './CircularCarousel/CircularCarousel.jsx'
-import type { CircularCarouselHandle } from './CircularCarousel/CircularCarousel.jsx'
+import OptionWheel from './OptionWheel/OptionWheel.jsx'
+import TargetCursor from './TargetCursor/TargetCursor.jsx'
+import clickSound from '../assets/click-soft.wav'
 import ansuPreview from '../assets/project-placeholders/ansu.webp'
 import kalingaSpaPreview from '../assets/project-placeholders/kalinga-spa.webp'
 import laundryKingPreview from '../assets/project-placeholders/laundry-king.webp'
@@ -39,7 +38,8 @@ const projects: Project[] = [
   },
 ]
 
-const previews = projects.map(({ name, preview }) => ({ src: preview, title: name }))
+const projectNames = projects.map(({ name }) => name)
+const projectCount = projects.length
 const gesturePause = 145
 
 function getScrollRange(section: HTMLElement, panel: HTMLDivElement) {
@@ -51,6 +51,10 @@ function getScrollRange(section: HTMLElement, panel: HTMLDivElement) {
 }
 
 type ScrollRange = ReturnType<typeof getScrollRange>
+
+function getProjectIndex(position: number) {
+  return ((position % projectCount) + projectCount) % projectCount
+}
 
 function isPinned({ distance, offset }: ScrollRange) {
   return distance > 0 && offset >= -1 && offset <= distance + 1
@@ -69,12 +73,11 @@ export default function WorkSection({
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const carouselRef = useRef<CircularCarouselHandle>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const project = projects[activeIndex]
+  const [position, setPosition] = useState(0)
+  const project = projects[getProjectIndex(position)]
 
   const canStep = useEffectEvent((direction: number) =>
-    direction > 0 ? activeIndex < projects.length - 1 : activeIndex > 0,
+    direction > 0 ? getProjectIndex(position) < projectCount - 1 : getProjectIndex(position) > 0,
   )
 
   useEffect(() => {
@@ -121,7 +124,7 @@ export default function WorkSection({
         event.preventDefault()
         keepGesture(direction)
         scrollToPin(0, true)
-        carouselRef.current?.stepBy(direction)
+        setPosition(current => current + direction)
       } else if (direction > 0 && range.offset < -1 && projectedOffset >= 0) {
         event.preventDefault()
         keepGesture(direction)
@@ -176,7 +179,7 @@ export default function WorkSection({
       event.preventDefault()
       touch.handled = true
       scrollToPin(0, true)
-      carouselRef.current?.stepBy(direction)
+      setPosition(current => current + direction)
     }
 
     const handleTouchEnd = () => {
@@ -198,6 +201,13 @@ export default function WorkSection({
     }
   }, [lenisRef])
 
+  function selectProject(index: number) {
+    setPosition(current => {
+      const change = getProjectIndex(index - getProjectIndex(current))
+      return current + (change > projectCount / 2 ? change - projectCount : change)
+    })
+  }
+
   return (
     <section
       className="work-section"
@@ -205,59 +215,58 @@ export default function WorkSection({
       ref={sectionRef}
       aria-label="Projects"
     >
+      <TargetCursor
+        container={sectionRef}
+        targetSelector=".work-wheel .option-wheel__item, .work-project-links a"
+        spinDuration={2}
+        hideDefaultCursor
+        parallaxOn
+      />
       <div className="work-panel" ref={panelRef}>
         <div className="work-panel-inner">
-          <div className="work-gallery">
-            <CircularCarousel
-              ref={carouselRef}
-              items={previews}
-              ariaLabel="Project previews"
-              onChange={setActiveIndex}
-              preset="cylinder"
-              intro="rise"
-              cardWidth={650}
-              aspectRatio={16 / 9}
-              gap={30}
-              curve={0.7}
-              tilt={0}
-              perspective={1900}
-              autoplay="off"
-              minimumSlots={6}
-              cornerRadius={2}
-              depthFade={0.43}
-              fadeColor="#111"
-              innerShade={0.7}
-              parallax={0.15}
-              scrollTilt={5}
-              stretch={0.2}
-              actions={(
-                <>
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${project.name} website`}
-                    title={`Open ${project.name} website`}
-                  >
-                    <FiExternalLink aria-hidden="true" />
-                  </a>
-                  <a
-                    href={project.githubUrl ?? githubProfileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={project.githubUrl ? `View ${project.name} on GitHub` : 'View GitHub profile'}
-                    title={project.githubUrl ? `View ${project.name} on GitHub` : 'View GitHub profile'}
-                  >
-                    <FaGithub aria-hidden="true" />
-                  </a>
-                </>
-              )}
+          <div className="work-content">
+            <OptionWheel
+              ariaLabel="Select a project"
+              className="work-wheel"
+              items={projectNames}
+              position={position}
+              onChange={selectProject}
+              textColor="#a6a6a6"
+              activeColor="#ffffff"
+              side="left"
+              fontSize={4}
+              spacing={1.45}
+              curve={1}
+              tilt={1.5}
+              blur={2}
+              fade={0.25}
+              minOpacity={0.3}
+              smoothing={190}
+              inset={80}
+              loop
+              repeat
+              draggable
+              soundUrl={clickSound}
+              soundVolume={0.5}
             />
-          </div>
-          <div className="work-project">
-            <h2>{project.name}</h2>
-            <p className="work-project-role">Co-founder</p>
-            <p className="work-project-description">{project.description}</p>
+            <div className="work-project">
+              <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
+              <p>Co-founder of {project.name}. {project.description}</p>
+              <div className="work-project-links">
+                <a
+                  className="work-project-live"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View project: ${project.name}`}
+                >
+                  View project
+                </a>
+                <a href={project.githubUrl ?? githubProfileUrl} target="_blank" rel="noopener noreferrer">
+                  {project.githubUrl ? 'View on GitHub' : 'View GitHub profile'}
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
