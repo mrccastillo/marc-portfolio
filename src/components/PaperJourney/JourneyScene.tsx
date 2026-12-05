@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { applyProps, Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { Group, Mesh, PCFShadowMap, PMREMGenerator, Vector3, VSMShadowMap } from 'three'
+import { Group, LoadingManager, Mesh, PCFShadowMap, PMREMGenerator, TextureLoader, Vector3, VSMShadowMap } from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import HackathonScreen from './HackathonScreen'
@@ -8,13 +8,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { PrintAssembly, PrintBed } from './PrintBed'
 import { createFlight } from './flight'
 import { printAtlas } from './atlas'
-import { destinations, panelCenter, routeStart, screenFocus, smooth } from './destinations'
+import { destinations, hackathonPhotos, panelCenter, routeStart, screenFocus, smooth } from './destinations'
 
 import type { JourneyScroll } from './scroll'
 const stationFiles = {
   campus: 'academic-pavilion', studio: 'workstation', demo: 'oled', shop: 'corner-shop', workbench: 'prototype-studio',
 }
 const stationUrls = destinations.map(stop => import.meta.env.BASE_URL + 'models/journey/' + stationFiles[stop.id] + '.glb')
+const photoUrls = hackathonPhotos.map(photo => photo.src)
+
+type SceneProps = { signal: JourneyScroll; compact: boolean; onProgress: (progress: number) => void }
 
 function StudioLight() {
   const { gl, scene, invalidate } = useThree()
@@ -35,12 +38,17 @@ function StudioLight() {
   return null
 }
 
-function World({ signal, compact }: { signal: JourneyScroll; compact: boolean }) {
+function World({ signal, compact, onProgress, modelLoader, photoLoader }: SceneProps & {
+  modelLoader: GLTFLoader
+  photoLoader: TextureLoader
+}) {
   const marker = useRef<Group>(null)
+  const firstFrame = useRef(true)
   const { invalidate, size, camera } = useThree()
   const flight = useMemo(() => createFlight(compact), [compact])
   const atlas = useMemo(() => printAtlas(flight, compact), [flight, compact])
-  const assets = useLoader(GLTFLoader, stationUrls, loader => loader.setMeshoptDecoder(MeshoptDecoder))
+  const assets = useLoader(modelLoader, stationUrls)
+  const photos = useLoader(photoLoader, photoUrls)
   const models = useMemo(() => assets.map(asset => {
     const model = asset.scene.clone()
     model.traverse(part => {
@@ -68,6 +76,11 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
 
   useFrame(() => {
     if (!marker.current || !('fov' in camera)) return
+    if (firstFrame.current) {
+      firstFrame.current = false
+      // Fiber draws after these frame callbacks, before the microtask runs.
+      queueMicrotask(() => onProgress(100))
+    }
     const p = signal.progress
     const settle = smooth(p / 0.13)
     const { index, local, travel, point } = flight.sample(p)
@@ -180,7 +193,7 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
               </mesh>
               <group position-y={0.082} rotation-y={id === 'demo' || id === 'shop' ? Math.PI : 0}>
                 <primitive object={models[i]} />
-                {id === 'demo' && <HackathonScreen signal={signal} />}
+                {id === 'demo' && <HackathonScreen signal={signal} photos={photos} />}
               </group>
             </group>
           ))}
@@ -200,7 +213,24 @@ function World({ signal, compact }: { signal: JourneyScroll; compact: boolean })
   )
 }
 
-export default function JourneyScene({ signal, compact }: { signal: JourneyScroll; compact: boolean }) {
+export default function JourneyScene({ signal, compact, onProgress }: SceneProps) {
+  const { modelLoader, photoLoader } = useMemo(() => {
+    const pending = new Set([...stationUrls, ...photoUrls])
+    const total = pending.size
+    const manager = new LoadingManager()
+    manager.onProgress = url => {
+      if (pending.delete(url)) onProgress(Math.floor(100 * (total - pending.size) / (total + 1)))
+    }
+    return {
+      modelLoader: new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder),
+      photoLoader: new TextureLoader(manager),
+    }
+  }, [onProgress])
+
+  useEffect(() => {
+    useLoader.preload(photoLoader, photoUrls)
+  }, [photoLoader])
+
   return (
     <Canvas
       aria-hidden="true"
@@ -226,7 +256,7 @@ export default function JourneyScene({ signal, compact }: { signal: JourneyScrol
         shadow-normalBias={0.009}
         shadow-bias={-0.0003}
       />
-      <World signal={signal} compact={compact} />
+      <World signal={signal} compact={compact} onProgress={onProgress} modelLoader={modelLoader} photoLoader={photoLoader} />
     </Canvas>
   )
 }

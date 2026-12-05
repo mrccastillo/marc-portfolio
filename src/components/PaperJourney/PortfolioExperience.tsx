@@ -64,17 +64,20 @@ function FieldNote({ stop, overlay = false }: { stop: Destination; overlay?: boo
   )
 }
 
-export default function PortfolioExperience() {
+export default function PortfolioExperience({ onProgress }: { onProgress: (progress: number) => void }) {
   const section = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [signal] = useState(() => new JourneyScroll())
-  const [entered, setEntered] = useState(false)
   const [failed, setFailed] = useState(false)
   const [note, setNote] = useState(-1)
   const reduce = useMedia(reduced),
     compact = useMedia(narrow)
   const staticMode = reduce || failed
   const fail = useCallback(() => setFailed(true), [])
+
+  useEffect(() => {
+    if (staticMode) onProgress(100)
+  }, [staticMode, onProgress])
 
   useEffect(() => {
     const root = section.current,
@@ -110,7 +113,6 @@ export default function PortfolioExperience() {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) {
-        setEntered(true)
         schedule()
       } else if (entry.boundingClientRect.bottom < 0) {
         // A restored scroll position can land beyond the observer margin.
@@ -146,13 +148,11 @@ export default function PortfolioExperience() {
         ) : (
           <div className="journey-stage" ref={stage}>
             <div className="journey-canvas">
-              {entered && (
-                <SceneBoundary onFailure={fail}>
-                  <Suspense fallback={null}>
-                    <Scene compact={compact} signal={signal} />
-                  </Suspense>
-                </SceneBoundary>
-              )}
+              <SceneBoundary onFailure={fail}>
+                <Suspense fallback={null}>
+                  <Scene compact={compact} signal={signal} onProgress={onProgress} />
+                </Suspense>
+              </SceneBoundary>
             </div>
             {note >= 0 && destinations[note].id === 'demo' && (
               <p className="journey-sr-only">Hackathon photo slideshow. {destinations[note].period}. {hackathonPhotos.map(photo => photo.alt).join(' ')}</p>

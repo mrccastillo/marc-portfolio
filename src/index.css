@@ -23,6 +23,94 @@ body {
   margin: 0;
 }
 
+:root:has(.portfolio-splash) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.portfolio-splash {
+  --splash-duration: 450ms;
+  --splash-blue: #2563eb;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #f8faff;
+  color: #18181b;
+}
+
+.portfolio-splash[data-finishing] {
+  animation: portfolio-splash-fade var(--splash-duration) ease-out both;
+}
+
+.portfolio-splash-content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.portfolio-splash[data-finishing] .portfolio-splash-content {
+  animation: portfolio-splash-content-fade var(--splash-duration) ease-out both;
+}
+
+.portfolio-splash-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 6.5vw, 6rem);
+  font-weight: 720;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-align: center;
+}
+
+.portfolio-splash-loader {
+  position: absolute;
+  inset-block-end: max(1.5rem, 5dvh, env(safe-area-inset-bottom));
+  inline-size: min(calc(100% - 2.5rem), 28rem);
+}
+
+.portfolio-splash-status {
+  display: flex;
+  justify-content: space-between;
+  margin-block-end: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.portfolio-splash-status span:last-child {
+  color: var(--splash-blue);
+}
+
+.portfolio-splash-track {
+  block-size: 0.25rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #dce6fa;
+}
+
+.portfolio-splash-fill {
+  block-size: 100%;
+  background: var(--splash-blue);
+  transform-origin: left;
+}
+
+@keyframes portfolio-splash-fade {
+  0%, 40% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes portfolio-splash-content-fade {
+  0%, 15% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-splash {
+    --splash-duration: 1ms;
+  }
+}
+
 .site-header {
   position: sticky;
   z-index: 1;

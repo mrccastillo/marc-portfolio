@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame, useLoader } from '@react-three/fiber'
-import { CanvasTexture, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader } from 'three'
-import type { PlaneGeometry } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { CanvasTexture, Mesh, MeshBasicMaterial, SRGBColorSpace } from 'three'
+import type { PlaneGeometry, Texture } from 'three'
 import { destinations, hackathonPhotos, itinerary, panelCenter } from './destinations'
 import type { JourneyScroll } from './scroll'
 
@@ -34,9 +34,8 @@ function makeSlide(image: HTMLImageElement, index: number) {
   return texture
 }
 
-export default function HackathonScreen({ signal }: { signal: JourneyScroll }) {
+export default function HackathonScreen({ signal, photos }: { signal: JourneyScroll; photos: Texture<HTMLImageElement>[] }) {
   const panel = useRef<Mesh<PlaneGeometry, MeshBasicMaterial>>(null)
-  const photos = useLoader(TextureLoader, hackathonPhotos.map(photo => photo.src))
   const slides = useMemo(() => photos.map((photo, i) => makeSlide(photo.image, i)), [photos])
   useEffect(() => () => slides.forEach(slide => slide.dispose()), [slides])
   useFrame(() => {

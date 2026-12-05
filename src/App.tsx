@@ -1,4 +1,4 @@
-import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
@@ -121,12 +121,51 @@ function AboutSection() {
   )
 }
 
+function PortfolioSplash({ progress, onDone }: { progress: number; onDone: () => void }) {
+  const [timedOut, setTimedOut] = useState(false)
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setTimedOut(true), 10_000)
+    return () => window.clearTimeout(timeout)
+  }, [])
+
+  return (
+    <div
+      className="portfolio-splash"
+      aria-hidden="true"
+      data-finishing={progress === 100 || timedOut || undefined}
+      onAnimationEnd={event => { if (event.target === event.currentTarget) onDone() }}
+    >
+      <div className="portfolio-splash-content">
+        <p className="portfolio-splash-title">A JOURNEY IS<br />ABOUT TO UNFOLD</p>
+        <div className="portfolio-splash-loader">
+          <div className="portfolio-splash-status">
+            <span>Loading</span>
+            <span>{progress}%</span>
+          </div>
+          <div className="portfolio-splash-track">
+            <div className="portfolio-splash-fill" style={{ transform: `scaleX(${progress / 100})` }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Portfolio() {
   const containerRef = useRef<HTMLElement>(null)
   const introRef = useRef<HTMLDivElement>(null)
   const lenisRef = useRef<Lenis | null>(null)
   const [activeIndex, setActiveIndex] = useState(getInitialActiveIndex)
   const [navTheme, setNavTheme] = useState<'light' | 'dark'>('light')
+  const [journeyProgress, setJourneyProgress] = useState(0)
+  const [showSplash, setShowSplash] = useState(() => (
+    (!window.location.hash || window.location.hash === '#home')
+    && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+  ))
+  const updateJourneyProgress = useCallback((progress: number) => {
+    setJourneyProgress(current => Math.max(current, progress))
+  }, [])
   const useMobileMenu = useSyncExternalStore(subscribeToMobileNav, isMobileNav)
 
   useGSAP(() => {
@@ -295,8 +334,9 @@ function Portfolio() {
 
   return (
     <>
+      {showSplash && <PortfolioSplash progress={journeyProgress} onDone={() => setShowSplash(false)} />}
       {useMobileMenu ? (
-        <div className="mobile-site-header">
+        <div className="mobile-site-header" inert={showSplash}>
           <StaggeredMenu
             className="portfolio-mobile-menu"
             items={navItems.map(({ label, href }, index) => ({
@@ -314,12 +354,12 @@ function Portfolio() {
           />
         </div>
       ) : (
-        <header className="site-header">
+        <header className="site-header" inert={showSplash}>
           <GooeyNav items={navItems} activeIndex={activeIndex} theme={navTheme} />
         </header>
       )}
 
-      <main>
+      <main inert={showSplash}>
         <div className="intro-stack" id="home">
           <section className="home" ref={containerRef} aria-labelledby="home-title">
             <Crosshair containerRef={containerRef} color="#18181b" opacity={0.65} gap={8} fade={0.45} />
@@ -397,7 +437,7 @@ function Portfolio() {
         </div>
 
         <AboutSection />
-        <PortfolioExperience />
+        <PortfolioExperience onProgress={updateJourneyProgress} />
 
         <TestimonialsSection />
 
