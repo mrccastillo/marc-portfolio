@@ -22,31 +22,31 @@ type Project = {
 const projects: Project[] = [
   {
     name: 'Kalinga Spa',
-    description: 'Co-founder of Kalinga Spa. A booking platform where customers can reserve appointments and staff can manage schedules from a dashboard. The platform has generated ₱2.5 million in total revenue.',
+    description: 'A spa booking and management platform that streamlines appointment reservations, staff scheduling, and business operations through an integrated dashboard. Co-founded and developed to support the business\'s growth, the platform has generated over ₱2.5 million in total revenue.',
     preview: kalingaSpaPreview,
     url: 'https://kalingaspa.com/',
   },
   {
     name: 'Ansu',
-    description: 'I co-founded Ansu and helped build its core architecture with .NET and TypeScript. Do a task once and explain the steps as you go. Ansu learns the workflow and repeats it without coding or setup.',
+    description: 'An AI-powered workflow automation platform built with .NET and TypeScript. Users can demonstrate a task once while Ansu learns the process, explains each step, and autonomously replicates the workflow without requiring coding or manual setup. Co-founded with a focus on its core architecture and automation capabilities.',
     preview: ansuPreview,
     url: 'https://heyansu.com/',
   },
   {
     name: 'Laundry King MNL',
-    description: 'Co-founder of Laundry King MNL. A web app and companion React Native mobile app for a laundry business. The project gained active users and contributed to roughly ₱1 million in total earnings.',
+    description: 'A laundry service booking platform featuring a web application and companion React Native mobile app. Designed to streamline customer reservations and business operations, the platform gained active users and contributed to approximately ₱1 million in total earnings. Co-founded and developed as a digital solution for the business.',
     preview: laundryKingPreview,
     url: 'https://laundrykingmnl.com/',
   },
   {
     name: 'Terno',
-    description: 'I co-founded Terno, a fashion marketplace where shoppers can browse clothes and try them on live through their camera before buying.',
+    description: 'A fashion marketplace integrating virtual try-on technology into online shopping. Shoppers can explore clothing collections and preview how garments look on them in real time using their device\'s camera before making a purchase. Co-founded to bridge fashion retail and interactive shopping experiences.',
     preview: ternoPreview,
     url: 'https://terno.ph/',
   },
   {
     name: 'TickTrack',
-    description: 'I built TickTrack with my team in three hours at the PMAX–EMAX Innovation Expo hackathon. The app routes factory issues to technicians and tracks fixes live. We placed second against teams of professionals.',
+    description: 'A factory issue management application developed in just three hours during the PMAX–EMAX Innovation Expo Hackathon. The platform routes reported issues to the appropriate technicians and tracks resolutions in real time. Recognized with 2nd place among competing teams, including industry professionals.',
     preview: tickTrackPreview,
   },
   {
