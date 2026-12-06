@@ -13,7 +13,8 @@
   height: 100%;
   height: 100dvh;
   z-index: 40;
-  overflow: hidden;
+  /* Keep focus on an animating link from scrolling the fixed wrapper. */
+  overflow: clip;
 }
 
 .staggered-menu-header {
@@ -68,41 +69,10 @@
   border-radius: 4px;
 }
 
-.sm-line:last-of-type {
-  margin-top: 6px;
-}
-
-.sm-toggle-textWrap {
-  position: relative;
-  display: inline-block;
-  height: 1em;
-  overflow: hidden;
-  white-space: nowrap;
-  width: var(--sm-toggle-width, auto);
-  min-width: var(--sm-toggle-width, auto);
-}
-
-.sm-toggle-textInner {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.sm-toggle-line {
-  display: block;
-  height: 1em;
-  line-height: 1;
-}
-
 .sm-icon {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  will-change: transform;
+  display: grid;
+  inline-size: 20px;
+  gap: 4px;
 }
 
 .sm-panel-itemWrap {
@@ -112,20 +82,15 @@
 }
 
 .sm-icon-line {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 100%;
-  height: 2px;
+  block-size: 2px;
   background: currentColor;
   border-radius: 2px;
-  transform: translate(-50%, -50%);
-  will-change: transform;
+  transition: transform 180ms ease, opacity 180ms ease;
 }
 
-.sm-line {
-  display: none !important;
-}
+.sm-toggle[aria-expanded='true'] .sm-icon-line:first-child { transform: translateY(6px) rotate(45deg); }
+.sm-toggle[aria-expanded='true'] .sm-icon-line:nth-child(2) { opacity: 0; }
+.sm-toggle[aria-expanded='true'] .sm-icon-line:last-child { transform: translateY(-6px) rotate(-45deg); }
 
 .staggered-menu-panel {
   position: absolute;
@@ -367,12 +332,20 @@
 }
 
 .portfolio-mobile-menu .sm-toggle {
+  display: grid;
+  place-items: center;
   margin-inline-start: auto;
-  min-block-size: 44px;
-  padding-inline: 0.75rem;
-  font-size: 1rem;
-  border-radius: 999px;
-  background: #f4f4f5;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 50%;
+  background: #f1f1f2;
+  touch-action: manipulation;
+}
+
+.mobile-site-header[data-theme='dark'] .sm-toggle[aria-expanded='false'] {
+  background: #242424;
 }
 
 .portfolio-mobile-menu .sm-toggle:focus-visible {
@@ -396,7 +369,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .staggered-menu-wrapper :is(.sm-panel-item, .sm-socials-list .sm-socials-link) {
+  .staggered-menu-wrapper :is(.sm-icon-line, .sm-panel-item, .sm-socials-list .sm-socials-link) {
     transition: none;
   }
 }

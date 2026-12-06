@@ -220,16 +220,6 @@ body {
   outline-offset: 3px;
 }
 
-@media (width < 768px) {
-  .home-intro {
-    padding-block-start: max(0px, calc(var(--intro-offset) - 4.25rem));
-  }
-
-  .home-intro p {
-    max-inline-size: 35cqw;
-  }
-}
-
 .home-portrait-filter {
   position: absolute;
 }
@@ -266,6 +256,39 @@ body {
 
 .home-portrait > .dither-veil[data-ready] + img {
   visibility: hidden;
+}
+
+@media (width < 768px) {
+  .home {
+    --hero-gutter: clamp(1.25rem, 5.5vw, 2.5rem);
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .home-intro {
+    --title-size: clamp(2.75rem, 11vw, 5rem);
+    padding: clamp(1.25rem, 4svh, 2.5rem) var(--hero-gutter) 0;
+  }
+
+  .home-intro p {
+    max-inline-size: 34ch;
+    margin-block-start: 0.875rem;
+    text-wrap: pretty;
+  }
+
+  .home-resume {
+    margin-block-start: 1.125rem;
+  }
+
+  .home-portrait {
+    position: relative;
+    inset: auto;
+    align-self: end;
+    justify-self: end;
+    inline-size: min(88%, 25rem, 47svh);
+    block-size: auto;
+    aspect-ratio: 3 / 4;
+  }
 }
 
 main > section {

@@ -1,4 +1,9 @@
 @media (prefers-reduced-motion: no-preference) {
+  #paper-journey {
+    /* Keep the sticky title canvas from intercepting pointers above this section. */
+    overflow: clip;
+  }
+
   #paper-journey > .scroll-title-cover {
     inset-block-start: 50svh;
     translate: 0 -50%;
@@ -46,8 +51,13 @@
   line-height: 1.5;
   text-wrap: pretty;
 }
-.journey-reader-photos { display: flex; gap: 0.75rem; }
-.journey-reader-photos img { width: calc(50% - 0.375rem); height: auto; align-self: start; }
+.journey-reader-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+.journey-reader-photos img { width: 100%; height: auto; }
 .journey-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .journey-annotation {
   z-index: 2;
@@ -74,7 +84,9 @@
 .journey-reader { max-width: 60rem; margin: auto; padding: 0 6vw 5rem; }
 .journey-reader .journey-note { padding-block: 2rem; }
 @media (max-width: 740px) {
+  .journey-reader-photos { grid-template-columns: 1fr; }
   .architecture-journey { --journey-scroll-distance: 640svh; }
   .journey-annotation { top: max(4rem, 8svh); left: 5vw; width: 90vw; }
+  .journey-annotation .journey-copy { background: #fffffff5; }
   .journey-note .journey-display { font-size: min(13.6vw, 6rem); }
 }

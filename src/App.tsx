@@ -308,7 +308,7 @@ function Portfolio() {
     if (!header) return
 
     const sections = navItems.map(({ href }) => document.getElementById(href.slice(1)))
-    const nav = header.querySelector('.gooey-nav')
+    const nav = header.querySelector('.gooey-nav, .sm-toggle')
     const work = document.getElementById('work')
 
     const syncNavigation = () => {
@@ -336,7 +336,7 @@ function Portfolio() {
     <>
       {showSplash && <PortfolioSplash progress={journeyProgress} onDone={() => setShowSplash(false)} />}
       {useMobileMenu ? (
-        <div className="mobile-site-header" inert={showSplash}>
+        <div className="mobile-site-header" data-theme={navTheme} inert={showSplash}>
           <StaggeredMenu
             className="portfolio-mobile-menu"
             items={navItems.map(({ label, href }, index) => ({
@@ -346,7 +346,7 @@ function Portfolio() {
             }))}
             socialItems={socialItems}
             displayItemNumbering={false}
-            menuButtonColor="#242424"
+            menuButtonColor={navTheme === 'dark' ? '#f7f7f7' : '#242424'}
             openMenuButtonColor="#242424"
             colors={['#dedede', '#b8b8b8']}
             accentColor="#454545"
@@ -433,13 +433,13 @@ function Portfolio() {
             </div>
           </section>
 
-          <WorkSection lenisRef={lenisRef} githubProfileUrl={githubProfileUrl} />
+          <WorkSection lenisRef={lenisRef} githubProfileUrl={githubProfileUrl} compact={useMobileMenu} />
         </div>
 
         <AboutSection />
         <PortfolioExperience onProgress={updateJourneyProgress} />
 
-        <TestimonialsSection />
+        <TestimonialsSection compact={useMobileMenu} />
 
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="contact-grid">

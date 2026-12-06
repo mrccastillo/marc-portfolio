@@ -52,14 +52,14 @@ function FieldNote({ stop, overlay = false }: { stop: Destination; overlay?: boo
   return (
     <article className="journey-note">
       <h3 className={overlay ? 'journey-display' : 'journey-caption'}>{stop.label}</h3>
-      <div className="journey-copy">
-        {stop.story && <p className="journey-story">{stop.story}</p>}
-        {stop.id === 'demo' && !overlay && (
-          <div className="journey-reader-photos">
-            {hackathonPhotos.map(photo => <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" />)}
-          </div>
-        )}
-      </div>
+      {stop.story && <div className="journey-copy"><p className="journey-story">{stop.story}</p></div>}
+      {stop.id === 'demo' && !overlay && (
+        <div className="journey-reader-photos">
+          {hackathonPhotos.map(photo => (
+            <img key={photo.src} src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" style={{ rotate: `${photo.rotation ?? 0}deg` }} />
+          ))}
+        </div>
+      )}
     </article>
   )
 }

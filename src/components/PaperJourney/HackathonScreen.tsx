@@ -8,13 +8,17 @@ import type { JourneyScroll } from './scroll'
 const demoIndex = destinations.findIndex(stop => stop.id === 'demo')
 
 function makeSlide(image: HTMLImageElement, index: number) {
+  const photo = hackathonPhotos[index]
   const canvas = document.createElement('canvas')
   canvas.width = 1600
   canvas.height = 900
   const ctx = canvas.getContext('2d')!
   const scale = Math.max(canvas.width / image.width, canvas.height / image.height)
   const w = image.width * scale, h = image.height * scale
-  ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.rotate((photo.rotation ?? 0) * Math.PI / 180)
+  ctx.drawImage(image, -w / 2, -h / 2, w, h)
+  ctx.resetTransform()
   const shade = ctx.createLinearGradient(0, 530, 0, 900)
   shade.addColorStop(0, 'rgba(9,12,13,0)')
   shade.addColorStop(1, 'rgba(9,12,13,0.9)')
@@ -25,7 +29,7 @@ function makeSlide(image: HTMLImageElement, index: number) {
   ctx.font = '700 92px ' + face
   ctx.fillText('Hackathons', 58, 777)
   ctx.font = '42px ' + face
-  ctx.fillText(destinations[demoIndex].period, 62, 844)
+  ctx.fillText(photo.caption, 62, 844)
   ctx.textAlign = 'right'
   ctx.fillText((index + 1) + ' / ' + hackathonPhotos.length, 1538, 844)
   const texture = new CanvasTexture(canvas)

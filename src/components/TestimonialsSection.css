@@ -86,3 +86,93 @@
   border-radius: 18px;
   scroll-snap-align: start;
 }
+
+@media (width < 768px) {
+  .testimonials-stage {
+    grid-template-rows: auto auto;
+    align-content: start;
+    gap: clamp(1.25rem, 4svh, 2rem);
+    padding-block: calc(var(--header-height) + clamp(1.25rem, 7svh, 3.75rem)) 1.25rem;
+  }
+
+  .testimonials-heading h2 {
+    font-size: clamp(2.25rem, 10.5vw, 3.5rem);
+    font-weight: 450;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .testimonials-mobile {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 23rem);
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding: 0 var(--testimonials-gutter) 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: var(--testimonials-gutter);
+    scroll-snap-type: inline mandatory;
+    scrollbar-color: #87878e transparent;
+    scrollbar-width: thin;
+  }
+
+  .testimonials-mobile:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  .testimonials-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    min-block-size: clamp(12rem, 37svh, 20rem);
+    box-sizing: border-box;
+    margin: 0;
+    padding: clamp(1.125rem, 6vw, 1.5rem);
+    border-radius: 1rem;
+    background: #fff;
+    scroll-snap-align: start;
+  }
+
+  .testimonials-card blockquote {
+    margin: 0;
+    font-size: clamp(1.2rem, 5.4vw, 1.65rem);
+    font-weight: 530;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .testimonials-card figcaption,
+  .testimonials-sample-label {
+    color: #54545e;
+    font-size: 0.875rem;
+  }
+
+  .testimonials-card figcaption {
+    margin-block-start: auto;
+  }
+
+  .testimonials-video {
+    overflow: hidden;
+    background: #202027;
+  }
+
+  .testimonials-video img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+  }
+}
+
+@media (width < 768px) and (height <= 470px) {
+  .testimonials-section,
+  .testimonials-stage {
+    block-size: auto;
+    min-block-size: 100svh;
+  }
+}

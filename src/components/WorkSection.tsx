@@ -7,34 +7,54 @@ import clickSound from '../assets/click-soft.wav'
 import ansuPreview from '../assets/project-placeholders/ansu.webp'
 import kalingaSpaPreview from '../assets/project-placeholders/kalinga-spa.webp'
 import laundryKingPreview from '../assets/project-placeholders/laundry-king.webp'
+import lumivalePreview from '../assets/project-placeholders/lumivale.webp'
+import ternoPreview from '../assets/project-placeholders/terno.webp'
+import tickTrackPreview from '../assets/project-placeholders/ticktrack.webp'
 import './WorkSection.css'
 
 type Project = {
   name: string
   description: string
   preview: string
-  url: string
+  url?: string
   githubUrl?: string
 }
 
 const projects: Project[] = [
   {
     name: 'Kalinga Spa',
-    description: 'A booking platform where customers can reserve appointments and staff can manage schedules from a dashboard. The platform has generated ₱2.5 million in total revenue.',
+    description: 'Co-founder of Kalinga Spa. A booking platform where customers can reserve appointments and staff can manage schedules from a dashboard. The platform has generated ₱2.5 million in total revenue.',
     preview: kalingaSpaPreview,
     url: 'https://kalingaspa.com/',
   },
   {
     name: 'Ansu',
-    description: 'An AI-assisted Windows app for building repeatable browser and desktop workflows. Its first release connected Google Sheets to Gmail, with built-in checks and human approval.',
+    description: 'I co-founded Ansu and helped build its core architecture with .NET and TypeScript. Do a task once and explain the steps as you go. Ansu learns the workflow and repeats it without coding or setup.',
     preview: ansuPreview,
     url: 'https://heyansu.com/',
   },
   {
     name: 'Laundry King MNL',
-    description: 'A web app and companion React Native mobile app for a laundry business. The project gained active users and contributed to roughly ₱1 million in total earnings.',
+    description: 'Co-founder of Laundry King MNL. A web app and companion React Native mobile app for a laundry business. The project gained active users and contributed to roughly ₱1 million in total earnings.',
     preview: laundryKingPreview,
     url: 'https://laundrykingmnl.com/',
+  },
+  {
+    name: 'Terno',
+    description: 'I co-founded Terno, a fashion marketplace where shoppers can browse clothes and try them on live through their camera before buying.',
+    preview: ternoPreview,
+    url: 'https://terno.ph/',
+  },
+  {
+    name: 'TickTrack',
+    description: 'I built TickTrack with my team in three hours at the PMAX–EMAX Innovation Expo hackathon. The app routes factory issues to technicians and tracks fixes live. We placed second against teams of professionals.',
+    preview: tickTrackPreview,
+  },
+  {
+    name: 'Lumivale',
+    description: 'I built the Lumivale website with Next.js and optimized it for search engines. Lumivale helps early-stage startups find their first customers.',
+    preview: lumivalePreview,
+    url: 'https://lumivale.net/',
   },
 ]
 
@@ -67,9 +87,11 @@ function menuIsOpen(target: EventTarget | null) {
 export default function WorkSection({
   lenisRef,
   githubProfileUrl,
+  compact,
 }: {
   lenisRef: RefObject<Lenis | null>
   githubProfileUrl: string
+  compact: boolean
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -87,7 +109,7 @@ export default function WorkSection({
 
     let wheelTimer: number | undefined
     let wheelDirection = 0
-    let touch: { x: number; y: number; returning: boolean; handled?: boolean } | undefined
+    let touch: { x: number; y: number; entering: boolean; returning: boolean; handled?: boolean } | undefined
 
     const keepGesture = (direction: number) => {
       window.clearTimeout(wheelTimer)
@@ -144,6 +166,8 @@ export default function WorkSection({
       touch = {
         x: finger.clientX,
         y: finger.clientY,
+        entering: compact && range.distance > 0
+          && range.offset < -1 && range.offset >= -window.innerHeight,
         returning: range.distance > 0
           && range.offset > range.distance + 1
           && range.offset <= range.distance + window.innerHeight,
@@ -161,14 +185,15 @@ export default function WorkSection({
       const dx = touch.x - finger.clientX
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return
       const range = getScrollRange(section, panel)
-      if (touch.returning && dy < -Math.abs(dx)) {
+      if ((touch.entering && dy > Math.abs(dx)) || (touch.returning && dy < -Math.abs(dx))) {
         // Follow the finger up to the pin, then consume the rest of the swipe.
-        const toPin = Math.min(0, range.distance - range.offset)
+        const toPin = touch.entering ? Math.max(0, -range.offset) : Math.min(0, range.distance - range.offset)
+        const advance = touch.entering ? Math.min(dy, toPin) : Math.max(dy, toPin)
         event.preventDefault()
-        scrollToPin(Math.max(dy, toPin), true)
+        scrollToPin(advance, true)
         touch.x = finger.clientX
         touch.y = finger.clientY
-        touch.handled = dy <= toPin
+        touch.handled = advance === toPin
         return
       }
       const direction = Math.sign(dy)
@@ -199,7 +224,7 @@ export default function WorkSection({
       window.removeEventListener('touchcancel', handleTouchEnd)
       window.clearTimeout(wheelTimer)
     }
-  }, [lenisRef])
+  }, [compact, lenisRef])
 
   function selectProject(index: number) {
     setPosition(current => {
@@ -215,13 +240,15 @@ export default function WorkSection({
       ref={sectionRef}
       aria-label="Projects"
     >
-      <TargetCursor
-        container={sectionRef}
-        targetSelector=".work-wheel .option-wheel__item, .work-project-links a"
-        spinDuration={2}
-        hideDefaultCursor
-        parallaxOn
-      />
+      {!compact && (
+        <TargetCursor
+          container={sectionRef}
+          targetSelector=".work-wheel .option-wheel__item, .work-project-links a"
+          spinDuration={2}
+          hideDefaultCursor
+          parallaxOn
+        />
+      )}
       <div className="work-panel" ref={panelRef}>
         <div className="work-panel-inner">
           <div className="work-content">
@@ -234,8 +261,8 @@ export default function WorkSection({
               textColor="#a6a6a6"
               activeColor="#ffffff"
               side="left"
-              fontSize={4}
-              spacing={1.45}
+              fontSize={compact ? 3 : 4}
+              spacing={compact ? 1.28 : 1.45}
               curve={1}
               tilt={1.5}
               blur={2}
@@ -251,21 +278,25 @@ export default function WorkSection({
             />
             <div className="work-project">
               <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
-              <p>Co-founder of {project.name}. {project.description}</p>
-              <div className="work-project-links">
-                <a
-                  className="work-project-live"
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View project: ${project.name}`}
-                >
-                  View project
-                </a>
-                <a href={project.githubUrl ?? githubProfileUrl} target="_blank" rel="noopener noreferrer">
-                  {project.githubUrl ? 'View on GitHub' : 'View GitHub profile'}
-                </a>
-              </div>
+              <p>{project.description}</p>
+              {(project.url || project.githubUrl) && (
+                <div className="work-project-links">
+                  {project.url && (
+                    <a
+                      className="work-project-live"
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View project: ${project.name}`}
+                    >
+                      View project
+                    </a>
+                  )}
+                  <a href={project.githubUrl ?? githubProfileUrl} target="_blank" rel="noopener noreferrer">
+                    {project.githubUrl ? 'View on GitHub' : 'View GitHub profile'}
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -17,6 +17,8 @@ function sampleQuote(lines: string[], role: string) {
   return {
     src: `data:image/svg+xml,${encodeURIComponent(artwork)}`,
     alt: `Sample testimonial from a ${role.toLowerCase()}. ${lines.join(' ')}`,
+    quote: lines.join(' '),
+    role,
   }
 }
 
@@ -39,7 +41,7 @@ const items = [
   ], 'Product teammate'),
 ]
 
-export default function TestimonialsSection() {
+export default function TestimonialsSection({ compact }: { compact: boolean }) {
   return (
     <section className="testimonials-section" id="testimonials" aria-labelledby="testimonials-title">
       <div className="testimonials-track">
@@ -48,31 +50,47 @@ export default function TestimonialsSection() {
             <h2 id="testimonials-title">What it’s like to<br />work with me.</h2>
           </header>
 
-          <div className="testimonials-carousel" data-lenis-prevent-horizontal>
-            <FlexCarousel
-              items={items}
-              preset="liquid"
-              intro="none"
-              cardHeight={0.75}
-              gap={16}
-              radius={18}
-              imageZoom={1}
-              bend={0.16}
-              dispersion={0.15}
-              squeeze={0.08}
-              focusOnClick
-              captions={false}
-              captureWheel={false}
-              ariaLabel="Testimonials"
-              fallback={
-                <div className="testimonials-scroll" role="region" aria-label="Testimonials" tabIndex={0}>
-                  {items.map(({ src, alt }, index) => (
-                    <img key={index} src={src} alt={alt} width={336} height={448} />
-                  ))}
-                </div>
-              }
-            />
-          </div>
+          {compact ? (
+            <div className="testimonials-mobile" role="region" aria-label="Testimonials" tabIndex={0} data-lenis-prevent-horizontal>
+              {items.map(item => 'quote' in item ? (
+                <figure key={item.alt} className="testimonials-card">
+                  <span className="testimonials-sample-label">Sample testimonial</span>
+                  <blockquote>{item.quote}</blockquote>
+                  <figcaption>{item.role}</figcaption>
+                </figure>
+              ) : (
+                <figure key={item.alt} className="testimonials-card testimonials-video">
+                  <img src={item.src} alt={item.alt} width={336} height={448} />
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <div className="testimonials-carousel" data-lenis-prevent-horizontal>
+              <FlexCarousel
+                items={items}
+                preset="liquid"
+                intro="none"
+                cardHeight={0.75}
+                gap={16}
+                radius={18}
+                imageZoom={1}
+                bend={0.16}
+                dispersion={0.15}
+                squeeze={0.08}
+                focusOnClick
+                captions={false}
+                captureWheel={false}
+                ariaLabel="Testimonials"
+                fallback={
+                  <div className="testimonials-scroll" role="region" aria-label="Testimonials" tabIndex={0}>
+                    {items.map(({ src, alt }) => (
+                      <img key={alt} src={src} alt={alt} width={336} height={448} />
+                    ))}
+                  </div>
+                }
+              />
+            </div>
+          )}
         </div>
       </div>
     </section>
