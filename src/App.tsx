@@ -30,7 +30,7 @@ const githubProfileUrl = 'https://github.com/mrccastillo'
 const linkedInProfileUrl = 'https://www.linkedin.com/in/mrccastillo/'
 const facebookProfileUrl = 'https://www.facebook.com/marclowel.castillo/'
 const contactEmail = 'marccastillo621@gmail.com'
-const resumeUrl = `${import.meta.env.BASE_URL}marc-castillo-resume.pdf`
+const resumeUrl = `${import.meta.env.BASE_URL}CASTILLO%20-%20CV.pdf`
 
 const socialItems = [
   { label: 'GitHub', link: githubProfileUrl },
@@ -378,9 +378,8 @@ function Portfolio() {
               <a
                 className="home-resume"
                 href={resumeUrl}
-                target="_blank"
-                rel="noopener"
-                aria-label="Résumé (PDF, opens in a new tab)"
+                download
+                aria-label="Download résumé (PDF)"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6" />
@@ -433,7 +432,7 @@ function Portfolio() {
             </div>
           </section>
 
-          <WorkSection lenisRef={lenisRef} githubProfileUrl={githubProfileUrl} compact={useMobileMenu} />
+          <WorkSection lenisRef={lenisRef} compact={useMobileMenu} />
         </div>
 
         <AboutSection />
@@ -467,8 +466,8 @@ function Portfolio() {
                 <a href={githubProfileUrl} target="_blank" rel="noopener noreferrer">
                   GitHub <span aria-hidden="true">↗</span>
                 </a>
-                <a href={resumeUrl} target="_blank" rel="noopener" aria-label="Résumé (PDF, opens in a new tab)">
-                  Résumé <span aria-hidden="true">↗</span>
+                <a href={resumeUrl} download aria-label="Download résumé (PDF)">
+                  Résumé <span aria-hidden="true">↓</span>
                 </a>
                 <a href={facebookProfileUrl} target="_blank" rel="noopener noreferrer">
                   Facebook <span aria-hidden="true">↗</span>

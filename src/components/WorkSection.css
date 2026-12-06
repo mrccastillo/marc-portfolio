@@ -74,13 +74,7 @@
   font-size: clamp(0.9375rem, 1.4vw, 1.0625rem);
 }
 
-.work-project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.work-project-links a {
+.work-project-live {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -88,25 +82,16 @@
   min-block-size: 44px;
   padding-inline: 1rem;
   border-radius: 0.625rem;
-  background: #242424;
-  color: var(--work-foreground);
+  background: var(--work-foreground);
+  color: var(--work-background);
   text-decoration: none;
 }
 
-.work-project-links a:hover {
-  background: #353535;
-}
-
-.work-project-links .work-project-live {
-  background: var(--work-foreground);
-  color: var(--work-background);
-}
-
-.work-project-links .work-project-live:hover {
+.work-project-live:hover {
   background: #ddd;
 }
 
-.work-project-links a:focus-visible {
+.work-project-live:focus-visible {
   outline: 2px solid var(--work-foreground);
   outline-offset: 3px;
 }
@@ -180,7 +165,7 @@
     font-size: 0.875rem;
   }
 
-  .work-project-links a {
+  .work-project-live {
     padding-inline: 0.75rem;
   }
 }

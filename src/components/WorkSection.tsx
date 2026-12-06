@@ -17,7 +17,6 @@ type Project = {
   description: string
   preview: string
   url?: string
-  githubUrl?: string
 }
 
 const projects: Project[] = [
@@ -86,11 +85,9 @@ function menuIsOpen(target: EventTarget | null) {
 
 export default function WorkSection({
   lenisRef,
-  githubProfileUrl,
   compact,
 }: {
   lenisRef: RefObject<Lenis | null>
-  githubProfileUrl: string
   compact: boolean
 }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -243,7 +240,7 @@ export default function WorkSection({
       {!compact && (
         <TargetCursor
           container={sectionRef}
-          targetSelector=".work-wheel .option-wheel__item, .work-project-links a"
+          targetSelector=".work-wheel .option-wheel__item, .work-project-live"
           spinDuration={2}
           hideDefaultCursor
           parallaxOn
@@ -279,23 +276,16 @@ export default function WorkSection({
             <div className="work-project">
               <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
               <p>{project.description}</p>
-              {(project.url || project.githubUrl) && (
-                <div className="work-project-links">
-                  {project.url && (
-                    <a
-                      className="work-project-live"
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`View project: ${project.name}`}
-                    >
-                      View project
-                    </a>
-                  )}
-                  <a href={project.githubUrl ?? githubProfileUrl} target="_blank" rel="noopener noreferrer">
-                    {project.githubUrl ? 'View on GitHub' : 'View GitHub profile'}
-                  </a>
-                </div>
+              {project.url && (
+                <a
+                  className="work-project-live"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View project: ${project.name}`}
+                >
+                  View project
+                </a>
               )}
             </div>
           </div>
