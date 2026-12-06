@@ -375,9 +375,16 @@ main > section:last-child {
 .contact-section {
   --contact-rule: #dedede;
   --contact-clearance: 0.375rem;
+  --journey-transition-surface: #fff;
+}
+
+.contact-stage {
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  min-block-size: 100svh;
   padding: calc(var(--header-height) + clamp(2rem, 10svh, 6rem)) clamp(1.25rem, 6vw, 6rem) clamp(1.5rem, 5svh, 3rem);
+  background: var(--journey-transition-surface);
 }
 
 .contact-grid {

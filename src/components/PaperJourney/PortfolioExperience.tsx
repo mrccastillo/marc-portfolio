@@ -83,7 +83,7 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
     const root = section.current,
       sticky = stage.current
     if (!root || !sticky || staticMode) return
-    const testimonials = document.getElementById('testimonials')
+    const nextSection = document.querySelector<HTMLElement>('[data-journey-transition]')
     let frame = 0,
       visible = false
     const update = () => {
@@ -102,8 +102,8 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
       // The board is fully white when its last pinned viewport starts to leave.
       // Drive the next section from the same live bounds, including after a layout shift.
       const reveal = exit === 1 ? smooth((stageHeight - rect.bottom) / (0.85 * stageHeight)) : 0
-      testimonials?.style.setProperty('--testimonials-opacity', String(reveal))
-      testimonials?.toggleAttribute('data-journey-finished', reveal > 0)
+      nextSection?.style.setProperty('--journey-reveal', String(reveal))
+      nextSection?.toggleAttribute('data-journey-finished', reveal > 0)
       sticky.style.setProperty('--note-opacity', String(stop.opacity * (1 - smooth(exit / 0.22))))
       setNote(exit >= 0.22 ? -1 : stop.note)
     }
@@ -131,8 +131,8 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
       sticky.removeEventListener('webglcontextlost', fail, true)
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
-      testimonials?.style.removeProperty('--testimonials-opacity')
-      testimonials?.removeAttribute('data-journey-finished')
+      nextSection?.style.removeProperty('--journey-reveal')
+      nextSection?.removeAttribute('data-journey-finished')
     }
   }, [staticMode, fail, signal])
   return (

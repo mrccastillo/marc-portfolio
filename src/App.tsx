@@ -18,11 +18,13 @@ import WorkSection from './components/WorkSection'
 
 gsap.registerPlugin(useGSAP, SplitText)
 
+const showTestimonials = false
+
 const navItems = [
   { label: 'Home', href: '#home' },
   { label: 'Projects', href: '#work' },
   { label: 'About', href: '#about' },
-  { label: 'Testimonials', href: '#testimonials' },
+  ...(showTestimonials ? [{ label: 'Testimonials', href: '#testimonials' }] : []),
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -189,7 +191,7 @@ function Portfolio() {
   }, { scope: introRef })
 
   useEffect(() => {
-    const snapSections = Array.from(document.querySelectorAll<HTMLElement>('#skill-set, #testimonials'))
+    const snapSections = Array.from(document.querySelectorAll<HTMLElement>('#skill-set, [data-journey-transition]'))
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let touchStart: { scroll: number; tops: number[] } | undefined
     let heldWheelDirection = 0
@@ -256,7 +258,7 @@ function Portfolio() {
     function findSnap(direction: number, crossed: (top: number, index: number) => boolean) {
       const positions = snapSections.map(section => ({ section, top: section.getBoundingClientRect().top }))
       const matches = ({ section, top }: (typeof positions)[number], index: number) =>
-        (section.id === 'testimonials' || !reducedMotion.matches) && crossed(top, index)
+        (section.hasAttribute('data-journey-transition') || !reducedMotion.matches) && crossed(top, index)
       return direction > 0 ? positions.find(matches) : positions.findLast(matches)
     }
 
@@ -292,7 +294,9 @@ function Portfolio() {
       lenis.scrollTo(about, { duration: 0.2, easing: progress => progress ** 2 * (3 - 2 * progress) })
     }
 
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    const hash = window.location.hash.slice(1)
+    const initialSection = !showTestimonials && hash === 'testimonials' ? 'contact' : hash
+    document.getElementById(initialSection)?.scrollIntoView({ behavior: 'instant' })
     document.addEventListener('scrollend', settleTouchScroll)
     window.addEventListener('click', scrollForAnchor, true)
     return () => {
@@ -438,44 +442,48 @@ function Portfolio() {
         <AboutSection />
         <PortfolioExperience onProgress={updateJourneyProgress} />
 
-        <TestimonialsSection compact={useMobileMenu} />
+        {showTestimonials && <TestimonialsSection compact={useMobileMenu} />}
 
-        <section className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="contact-grid">
-            <div className="contact-main">
-              <h2 id="contact-title">Have a project<br />in mind?</h2>
-              <div className="contact-message">
-                <p>Tell me what you’re building and where you could use a hand.</p>
-                <a className="contact-action" href={linkedInProfileUrl} target="_blank" rel="noopener noreferrer">
-                  <strong>Message me on LinkedIn</strong>
-                  <span className="contact-action-arrow" aria-hidden="true">↗</span>
-                </a>
-                <a className="contact-action" href={`mailto:${contactEmail}`}>
-                  <span>{contactEmail}</span>
-                  <span className="contact-action-arrow" aria-hidden="true">↗</span>
-                </a>
+        <section className="contact-section" id="contact" aria-labelledby="contact-title" data-journey-transition={!showTestimonials || undefined}>
+          <div className="journey-transition-track">
+            <div className="contact-stage journey-transition-stage">
+              <div className="contact-grid">
+                <div className="contact-main">
+                  <h2 id="contact-title">Have a project<br />in mind?</h2>
+                  <div className="contact-message">
+                    <p>Tell me what you’re building and where you could use a hand.</p>
+                    <a className="contact-action" href={linkedInProfileUrl} target="_blank" rel="noopener noreferrer">
+                      <strong>Message me on LinkedIn</strong>
+                      <span className="contact-action-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a className="contact-action" href={`mailto:${contactEmail}`}>
+                      <span>{contactEmail}</span>
+                      <span className="contact-action-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+                <div className="contact-directory">
+                  <nav aria-label="Portfolio links">
+                    {navItems.filter(({ href }) => href !== '#contact').map(({ label, href }) => (
+                      <a key={href} href={href}>{label}</a>
+                    ))}
+                  </nav>
+                  <div>
+                    <a href={githubProfileUrl} target="_blank" rel="noopener noreferrer">
+                      GitHub <span aria-hidden="true">↗</span>
+                    </a>
+                    <a href={resumeUrl} download aria-label="Download résumé (PDF)">
+                      Résumé <span aria-hidden="true">↓</span>
+                    </a>
+                    <a href={facebookProfileUrl} target="_blank" rel="noopener noreferrer">
+                      Facebook <span aria-hidden="true">↗</span>
+                    </a>
+                    <a href={import.meta.env.BASE_URL + 'models/journey/credits.txt'}>Model attributions</a>
+                  </div>
+                </div>
+                <p className="contact-signature" aria-hidden="true">Marc Castillo</p>
               </div>
             </div>
-            <div className="contact-directory">
-              <nav aria-label="Portfolio links">
-                {navItems.filter(({ href }) => href !== '#contact').map(({ label, href }) => (
-                  <a key={href} href={href}>{label}</a>
-                ))}
-              </nav>
-              <div>
-                <a href={githubProfileUrl} target="_blank" rel="noopener noreferrer">
-                  GitHub <span aria-hidden="true">↗</span>
-                </a>
-                <a href={resumeUrl} download aria-label="Download résumé (PDF)">
-                  Résumé <span aria-hidden="true">↓</span>
-                </a>
-                <a href={facebookProfileUrl} target="_blank" rel="noopener noreferrer">
-                  Facebook <span aria-hidden="true">↗</span>
-                </a>
-                <a href={import.meta.env.BASE_URL + 'models/journey/credits.txt'}>Model attributions</a>
-              </div>
-            </div>
-            <p className="contact-signature" aria-hidden="true">Marc Castillo</p>
           </div>
         </section>
       </main>

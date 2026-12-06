@@ -1,5 +1,5 @@
 .testimonials-section {
-  --testimonials-surface: #f3f3f4;
+  --journey-transition-surface: #f3f3f4;
   --testimonials-gutter: clamp(1.25rem, 5.5vw, 6rem);
   --testimonials-card-height: calc(0.85 * clamp(22rem, 36.6vw, 34rem));
   position: relative;
@@ -9,35 +9,13 @@
   color: #18181b;
 }
 
-.testimonials-track { height: 100%; }
-
 .testimonials-stage {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   box-sizing: border-box;
   height: 100svh;
   padding-block: calc(var(--header-height) + clamp(1rem, 3svh, 2.5rem)) clamp(1rem, 4svh, 3rem);
-  background: var(--testimonials-surface);
-}
-
-@media (prefers-reduced-motion: no-preference) and (min-height: 471px) {
-  #paper-journey:has(.journey-stage) + .testimonials-section .testimonials-track {
-    position: absolute;
-    inset: -100svh 0 0;
-    height: auto;
-    pointer-events: none;
-    opacity: var(--testimonials-opacity, 0);
-  }
-
-  #paper-journey:has(.journey-stage) + .testimonials-section:not([data-journey-finished]) .testimonials-track {
-    visibility: hidden;
-  }
-
-  .testimonials-stage {
-    position: sticky;
-    top: 0;
-    pointer-events: auto;
-  }
+  background: var(--journey-transition-surface);
 }
 
 .testimonials-heading {

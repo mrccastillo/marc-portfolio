@@ -43,9 +43,9 @@ const items = [
 
 export default function TestimonialsSection({ compact }: { compact: boolean }) {
   return (
-    <section className="testimonials-section" id="testimonials" aria-labelledby="testimonials-title">
-      <div className="testimonials-track">
-        <div className="testimonials-stage">
+    <section className="testimonials-section" id="testimonials" aria-labelledby="testimonials-title" data-journey-transition>
+      <div className="journey-transition-track">
+        <div className="testimonials-stage journey-transition-stage">
           <header className="testimonials-heading">
             <h2 id="testimonials-title">What it’s like to<br />work with me.</h2>
           </header>

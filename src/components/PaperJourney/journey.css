@@ -10,6 +10,35 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) and (min-height: 471px) {
+  #paper-journey:has(.journey-stage) + [data-journey-transition] {
+    display: flow-root;
+  }
+
+  #paper-journey:has(.journey-stage) + [data-journey-transition] .journey-transition-track {
+    margin-block-start: -100svh;
+    opacity: var(--journey-reveal, 0);
+    pointer-events: none;
+  }
+
+  #paper-journey:has(.journey-stage) + [data-journey-transition] .journey-transition-track::after {
+    /* Keep the overlap out of the section's normal height, even when its content grows. */
+    content: '';
+    display: block;
+    block-size: 100svh;
+  }
+
+  #paper-journey:has(.journey-stage) + [data-journey-transition]:not([data-journey-finished]) .journey-transition-track {
+    visibility: hidden;
+  }
+
+  #paper-journey:has(.journey-stage) + [data-journey-transition] .journey-transition-stage {
+    position: sticky;
+    inset-block-start: 0;
+    pointer-events: auto;
+  }
+}
+
 .architecture-journey {
   --journey-ink: #181919;
   --journey-scroll-distance: 720svh;

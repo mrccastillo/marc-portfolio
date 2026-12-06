@@ -46,15 +46,15 @@ export default function SkillsSection() {
 
   useGSAP(() => {
     const inventory = inventoryRef.current
-    const testimonials = document.getElementById('testimonials')
+    const nextSection = document.querySelector<HTMLElement>('[data-journey-transition]')
 
-    if (inventory && testimonials) {
-      const gray = getComputedStyle(testimonials).getPropertyValue('--testimonials-surface').trim()
+    if (inventory && nextSection) {
+      const surface = getComputedStyle(nextSection).getPropertyValue('--journey-transition-surface').trim()
       gsap.fromTo(inventory, { backgroundColor: '#fff' }, {
-        backgroundColor: gray,
+        backgroundColor: surface,
         ease: 'none',
         scrollTrigger: {
-          trigger: testimonials,
+          trigger: nextSection,
           start: 'top bottom',
           end: 'top top',
           scrub: true,
