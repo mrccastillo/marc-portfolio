@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { Readable } from 'node:stream'
 import { MongoClient } from 'mongodb'
-import { maxVideoBytes, videoFormats } from '../src/testimonialRules.ts'
+import { maxVideoBytes, maxVideoMegabytes, videoFormats } from '../src/testimonialRules.ts'
 
 const maxRequestBytes = 16 * 1024
 const submissionIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
@@ -122,7 +122,7 @@ async function verifyVideo(cloud: CloudinaryCredentials, video: CloudinaryVideo)
   if (!asset.format || !videoFormats.includes(asset.format) || !asset.width || !asset.height || !asset.bytes) {
     throw new RequestError(422, 'This file could not be read as a video. Try exporting it as MP4.')
   }
-  if (asset.bytes > maxVideoBytes) throw new RequestError(413, 'Choose a video up to 50 MB.')
+  if (asset.bytes > maxVideoBytes) throw new RequestError(413, `Choose a video up to ${maxVideoMegabytes} MB.`)
 }
 
 export function createTestimonialApi(env: NodeJS.ProcessEnv) {
@@ -174,7 +174,7 @@ export function createTestimonialApi(env: NodeJS.ProcessEnv) {
       if (body || typeof data.bytes !== 'number' || !Number.isSafeInteger(data.bytes) || data.bytes <= 0 || !/^[a-f0-9]{64}$/.test(sha256)) {
         throw new RequestError(422, 'Choose a video in MP4, MOV, M4V or WebM format.')
       }
-      if (data.bytes > maxVideoBytes) throw new RequestError(413, 'Choose a video up to 50 MB.')
+      if (data.bytes > maxVideoBytes) throw new RequestError(413, `Choose a video up to ${maxVideoMegabytes} MB.`)
       video = { cloudName: cloud.name, publicId: `portfolio-testimonials/${id}`, sha256 }
     }
 

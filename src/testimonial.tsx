@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LuArrowLeft, LuFileText, LuUpload, LuVideo } from 'react-icons/lu'
-import { maxVideoBytes, videoFormats } from './testimonialRules'
+import { maxVideoBytes, maxVideoMegabytes, videoFormats } from './testimonialRules'
 import './index.css'
 import './testimonial.css'
 
@@ -58,7 +58,7 @@ export function TestimonialPage() {
     const form = new FormData(event.currentTarget)
     const video = form.get('video')
     if (video instanceof File && video.size > maxVideoBytes) {
-      setError('Choose a video up to 50 MB.')
+      setError(`Choose a video up to ${maxVideoMegabytes} MB.`)
       return
     }
 
@@ -159,7 +159,7 @@ export function TestimonialPage() {
                   <LuUpload className="testimonial-upload-icon" aria-hidden="true" />
                   <div className="testimonial-upload-copy">
                     <strong aria-hidden="true">{videoName || 'Choose a video'}</strong>
-                    <p className="testimonial-hint" id="testimonial-video-hint">{videoName ? 'Choose a different video to replace it.' : 'MP4, MOV, M4V or WebM. Up to 50 MB.'}</p>
+                    <p className="testimonial-hint" id="testimonial-video-hint">{videoName ? 'Choose a different video to replace it.' : `MP4, MOV, M4V or WebM. Up to ${maxVideoMegabytes} MB.`}</p>
                   </div>
                 </div>
               </div>

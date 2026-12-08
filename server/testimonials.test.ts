@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 import { Collection } from 'mongodb'
-import { maxVideoBytes } from '../src/testimonialRules.ts'
 import { createTestimonialApi } from './testimonials.ts'
 
 const url = 'https://portfolio.example/api/testimonials'
@@ -33,7 +32,7 @@ test('the API saves text and confirms direct video uploads before making them av
   const hash = 'a'.repeat(64)
   const asset = {
     public_id: publicId, type: 'authenticated', resource_type: 'video', format: 'mp4',
-    width: 160, height: 90, bytes: 8000, context: { custom: { sha256: hash } },
+    width: 160, height: 90, bytes: 100 * 1024 * 1024, context: { custom: { sha256: hash } },
   }
   let cloudResponse = Response.json({}, { status: 404 })
   let lookups = 0
@@ -79,7 +78,7 @@ test('the API saves text and confirms direct video uploads before making them av
     const video = { id: videoId, kind: 'video', name: 'Another Sample', consent: 'yes', bytes: asset.bytes, sha256: hash }
     const complete = { id: videoId, action: 'complete-video' }
     assert.equal((await send(complete)).status, 404)
-    assert.equal((await send({ ...video, bytes: maxVideoBytes + 1 })).status, 413)
+    assert.equal((await send({ ...video, bytes: asset.bytes + 1 })).status, 413)
     assert.equal(rows.size, 1)
 
     const prepared = await send(video)
@@ -98,7 +97,7 @@ test('the API saves text and confirms direct video uploads before making them av
     assert.equal((await send(complete)).status, 502)
     cloudResponse = Response.json({ ...asset, context: { custom: { sha256: 'different video' } } })
     assert.equal((await send(complete)).status, 502)
-    cloudResponse = Response.json({ ...asset, bytes: maxVideoBytes + 1 })
+    cloudResponse = Response.json({ ...asset, bytes: asset.bytes + 1 })
     assert.equal((await send(complete)).status, 413)
     assert.equal(rows.get(videoId)?.status, 'uploading')
     cloudResponse = Response.json(asset)
