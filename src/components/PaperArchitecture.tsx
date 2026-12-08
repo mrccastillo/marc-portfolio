@@ -78,7 +78,7 @@ const towers = [
 
 function City() {
   const { camera, gl, invalidate, size } = useThree()
-  const windows = useMemo(facade, [])
+  const windows = useMemo(() => facade(), [])
   const signs = useMemo(() => posters.map((_, i) => poster(i)), [])
   useEffect(() => () => { windows.dispose(); signs.forEach(sign => sign.dispose()) }, [windows, signs])
   useEffect(() => {
