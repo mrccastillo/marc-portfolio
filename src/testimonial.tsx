@@ -2,11 +2,12 @@ import { StrictMode, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LuArrowLeft, LuFileText, LuUpload, LuVideo } from 'react-icons/lu'
-import { maxVideoBytes, videoFormats } from './testimonialRules'
+import { maxVideoBytes, maxVideoMegabytes, videoFormats } from './testimonialRules'
 import './index.css'
 import './testimonial.css'
 
 const endpoint = './api/testimonials'
+const videoChunkBytes = 20 * 1024 * 1024
 
 type FormStatus = 'loading' | 'offline' | 'text' | 'text-and-video'
 
@@ -58,7 +59,7 @@ export function TestimonialPage() {
     const form = new FormData(event.currentTarget)
     const video = form.get('video')
     if (video instanceof File && video.size > maxVideoBytes) {
-      setError('Choose a video up to 50 MB.')
+      setError(`Choose a video up to ${maxVideoMegabytes} MB.`)
       return
     }
 
@@ -87,10 +88,18 @@ export function TestimonialPage() {
           if (!prepared.upload) throw new Error('The upload could not be started. Please try again.')
           const upload = new FormData()
           for (const [key, value] of Object.entries(prepared.upload.fields)) upload.set(key, value)
-          upload.set('file', video, `testimonial.${extension}`)
-          const response = await fetch(prepared.upload.url, { method: 'POST', body: upload, signal: AbortSignal.timeout(120_000) })
-          if (!response.ok && response.status !== 409) {
-            throw new Error('The video could not be uploaded. Try an MP4 or send a written testimonial.')
+          const uploadId = video.size > videoChunkBytes ? crypto.randomUUID() : null
+          for (let start = 0; start < video.size; start += videoChunkBytes) {
+            const end = Math.min(start + videoChunkBytes, video.size)
+            const headers = uploadId ? {
+              'X-Unique-Upload-Id': uploadId,
+              'Content-Range': `bytes ${start}-${end - 1}/${video.size}`,
+            } : undefined
+            const file = uploadId ? video.slice(start, end, video.type) : video
+            upload.set('file', file, `testimonial.${extension}`)
+            const response = await fetch(prepared.upload.url, { method: 'POST', headers, body: upload, signal: AbortSignal.timeout(120_000) })
+            if (response.status === 409) break
+            if (!response.ok) throw new Error('The video could not be uploaded. Try an MP4 or send a written testimonial.')
           }
           const completed = await sendTestimonial({ id: payload.id, action: 'complete-video' })
           if (completed.saved !== true) throw new Error('The upload could not be confirmed. Please try again.')
@@ -159,7 +168,7 @@ export function TestimonialPage() {
                   <LuUpload className="testimonial-upload-icon" aria-hidden="true" />
                   <div className="testimonial-upload-copy">
                     <strong aria-hidden="true">{videoName || 'Choose a video'}</strong>
-                    <p className="testimonial-hint" id="testimonial-video-hint">{videoName ? 'Choose a different video to replace it.' : 'MP4, MOV, M4V or WebM. Up to 50 MB.'}</p>
+                    <p className="testimonial-hint" id="testimonial-video-hint">{videoName ? 'Choose a different video to replace it.' : `MP4, MOV, M4V or WebM. Up to ${maxVideoMegabytes} MB.`}</p>
                   </div>
                 </div>
               </div>
