@@ -1,4 +1,8 @@
 {
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "rewriteRelativeImportExtensions": true
+  },
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
