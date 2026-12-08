@@ -7,6 +7,7 @@ import './index.css'
 import './testimonial.css'
 
 const endpoint = './api/testimonials'
+const videoChunkBytes = 20 * 1024 * 1024
 
 type FormStatus = 'loading' | 'offline' | 'text' | 'text-and-video'
 
@@ -87,10 +88,18 @@ export function TestimonialPage() {
           if (!prepared.upload) throw new Error('The upload could not be started. Please try again.')
           const upload = new FormData()
           for (const [key, value] of Object.entries(prepared.upload.fields)) upload.set(key, value)
-          upload.set('file', video, `testimonial.${extension}`)
-          const response = await fetch(prepared.upload.url, { method: 'POST', body: upload, signal: AbortSignal.timeout(120_000) })
-          if (!response.ok && response.status !== 409) {
-            throw new Error('The video could not be uploaded. Try an MP4 or send a written testimonial.')
+          const uploadId = video.size > videoChunkBytes ? crypto.randomUUID() : null
+          for (let start = 0; start < video.size; start += videoChunkBytes) {
+            const end = Math.min(start + videoChunkBytes, video.size)
+            const headers = uploadId ? {
+              'X-Unique-Upload-Id': uploadId,
+              'Content-Range': `bytes ${start}-${end - 1}/${video.size}`,
+            } : undefined
+            const file = uploadId ? video.slice(start, end, video.type) : video
+            upload.set('file', file, `testimonial.${extension}`)
+            const response = await fetch(prepared.upload.url, { method: 'POST', headers, body: upload, signal: AbortSignal.timeout(120_000) })
+            if (response.status === 409) break
+            if (!response.ok) throw new Error('The video could not be uploaded. Try an MP4 or send a written testimonial.')
           }
           const completed = await sendTestimonial({ id: payload.id, action: 'complete-video' })
           if (completed.saved !== true) throw new Error('The upload could not be confirmed. Please try again.')
