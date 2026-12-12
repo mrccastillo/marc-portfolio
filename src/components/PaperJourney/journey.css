@@ -71,10 +71,9 @@
   line-height: 1.07;
   text-wrap: balance;
 }
-.journey-copy { max-width: 28rem; }
+.journey-copy { max-width: 36rem; }
 .journey-story {
   margin: clamp(0.75rem, 1vw, 1.125rem) 0 0;
-  max-width: 48ch;
   color: #37383a;
   font-size: clamp(1rem, 1.1vw, 1.125rem);
   line-height: 1.5;
@@ -99,6 +98,10 @@
 }
 .journey-note { padding: 0.9rem 1rem 1rem 0; }
 .journey-annotation .journey-note { padding: 0; }
+.journey-annotation .journey-copy {
+  background: #fffffff5;
+  box-shadow: 0 0 1rem 0.5rem #fffffff5;
+}
 .journey-note .journey-display {
   width: max-content;
   margin: 0 0 0.16em;
@@ -116,6 +119,5 @@
   .journey-reader-photos { grid-template-columns: 1fr; }
   .architecture-journey { --journey-scroll-distance: 640svh; }
   .journey-annotation { top: max(4rem, 8svh); left: 5vw; width: 90vw; }
-  .journey-annotation .journey-copy { background: #fffffff5; }
   .journey-note .journey-display { font-size: min(13.6vw, 6rem); }
 }

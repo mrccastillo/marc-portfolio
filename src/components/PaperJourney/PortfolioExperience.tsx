@@ -69,15 +69,23 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
   const stage = useRef<HTMLDivElement>(null)
   const [signal] = useState(() => new JourneyScroll())
   const [failed, setFailed] = useState(false)
+  const [sceneReady, setSceneReady] = useState(false)
   const [note, setNote] = useState(-1)
   const reduce = useMedia(reduced),
     compact = useMedia(narrow)
   const staticMode = reduce || failed
   const fail = useCallback(() => setFailed(true), [])
+  const ready = useCallback(() => setSceneReady(true), [])
 
   useEffect(() => {
-    if (staticMode) onProgress(100)
-  }, [staticMode, onProgress])
+    if (staticMode || sceneReady) {
+      onProgress(100)
+      return
+    }
+    // A stalled load should reveal the readable journey, never an empty canvas.
+    const timeout = window.setTimeout(fail, 30_000)
+    return () => window.clearTimeout(timeout)
+  }, [staticMode, sceneReady, onProgress, fail])
 
   useEffect(() => {
     const root = section.current,
@@ -150,7 +158,7 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
             <div className="journey-canvas">
               <SceneBoundary onFailure={fail}>
                 <Suspense fallback={null}>
-                  <Scene compact={compact} signal={signal} onProgress={onProgress} />
+                  <Scene compact={compact} signal={signal} onProgress={onProgress} onReady={ready} onFailure={fail} />
                 </Suspense>
               </SceneBoundary>
             </div>

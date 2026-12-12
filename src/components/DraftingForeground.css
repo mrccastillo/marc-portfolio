@@ -1,0 +1,62 @@
+.drafting-foreground {
+  --x: 0;
+  --y: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.drafting-foreground img {
+  position: absolute;
+  opacity: .84;
+  filter: drop-shadow(8px 14px 10px #13316c26);
+}
+
+.drafting-square {
+  width: min(29vw, 46svh, 32rem);
+  left: -7%;
+  bottom: max(-12vw, -21svh, -14rem);
+  --exit: -27vw;
+  rotate: -19deg;
+  --travel: 1;
+}
+
+.drafting-arc {
+  width: min(25vw, 46svh, 30rem);
+  right: -11%;
+  top: 12%;
+  rotate: -65deg;
+  --exit: 18vw;
+  --travel: .65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drafting-foreground img {
+    transform: translate3d(calc(var(--x) * 18% * var(--travel)), calc(var(--y) * 22% * var(--travel)), 0)
+      rotate(calc(var(--x) * 9deg));
+    transition: transform .45s cubic-bezier(.2,.75,.25,1);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .drafting-foreground img {
+      animation: drafting-shift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 100svh;
+    }
+  }
+}
+
+@keyframes drafting-shift {
+  to { translate: var(--exit) -16svh; }
+}
+
+@media (width < 768px) {
+  .drafting-arc { display: none; }
+  .drafting-square {
+    width: min(54vw, 15rem);
+    left: -20%;
+    bottom: -5%;
+    --exit: -44vw;
+  }
+}

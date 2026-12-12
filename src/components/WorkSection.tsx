@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import type Lenis from 'lenis'
 import OptionWheel from './OptionWheel/OptionWheel.jsx'
 import TargetCursor from './TargetCursor/TargetCursor.jsx'
@@ -14,7 +14,7 @@ import './WorkSection.css'
 
 type Project = {
   name: string
-  description: string
+  description: ReactNode
   preview: string
   url?: string
 }
@@ -22,7 +22,13 @@ type Project = {
 const projects: Project[] = [
   {
     name: 'Kalinga Spa',
-    description: 'A spa booking and management platform that streamlines appointment reservations, staff scheduling, and business operations through an integrated dashboard. Co-founded and developed to support the business\'s growth, the platform has generated over ₱2.5 million in total revenue.',
+    description: (
+      <>
+        A spa booking and management platform that streamlines appointment reservations, staff scheduling,
+        and business operations through an integrated dashboard. Co-founded and developed to support the
+        business’s growth, the platform has generated over <strong>₱2.5 million in total revenue.</strong>
+      </>
+    ),
     preview: kalingaSpaPreview,
     url: 'https://kalingaspa.com/',
   },
@@ -34,24 +40,37 @@ const projects: Project[] = [
   },
   {
     name: 'Laundry King MNL',
-    description: 'A laundry service booking platform featuring a web application and companion React Native mobile app. Designed to streamline customer reservations and business operations, the platform gained active users and contributed to approximately ₱1 million in total earnings. Co-founded and developed as a digital solution for the business.',
+    description: (
+      <>
+        A laundry service booking platform featuring a web application and companion React Native mobile app.
+        Designed to streamline customer reservations and business operations, the platform gained active users
+        and contributed to approximately <strong>₱1 million in total earnings.</strong> Co-founded and developed
+        as a digital solution for the business.
+      </>
+    ),
     preview: laundryKingPreview,
     url: 'https://laundrykingmnl.com/',
   },
   {
     name: 'Terno',
-    description: 'A fashion marketplace integrating virtual try-on technology into online shopping. Shoppers can explore clothing collections and preview how garments look on them in real time using their device\'s camera before making a purchase. Co-founded to bridge fashion retail and interactive shopping experiences.',
+    description: 'A fashion marketplace integrating virtual try-on technology into online shopping. Shoppers can explore clothing collections and preview how garments look on them in real time using their device’s camera before making a purchase. Co-founded to bridge fashion retail and interactive shopping experiences.',
     preview: ternoPreview,
     url: 'https://terno.ph/',
   },
   {
     name: 'TickTrack',
-    description: 'A factory issue management application developed in just three hours during the PMAX–EMAX Innovation Expo Hackathon. The platform routes reported issues to the appropriate technicians and tracks resolutions in real time. Recognized with 2nd place among competing teams, including industry professionals.',
+    description: (
+      <>
+        A factory issue management application developed in just three hours during the PMAX–EMAX Innovation
+        Expo Hackathon. The platform routes reported issues to the appropriate technicians and tracks resolutions
+        in real time. Recognized with <strong>2nd place</strong> among competing teams, including industry professionals.
+      </>
+    ),
     preview: tickTrackPreview,
   },
   {
     name: 'Lumivale',
-    description: 'I built the Lumivale website with Next.js and optimized it for search engines. Lumivale helps early-stage startups find their first customers.',
+    description: 'A digital marketing website built with Next.js and optimized for search engine visibility. Lumivale helps early-stage startups establish their online presence, reach their target audiences, and acquire their first customers through effective digital marketing strategies.',
     preview: lumivalePreview,
     url: 'https://lumivale.net/',
   },
@@ -93,7 +112,8 @@ export default function WorkSection({
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(0)
-  const project = projects[getProjectIndex(position)]
+  const index = getProjectIndex(position)
+  const project = projects[index]
 
   const canStep = useEffectEvent((direction: number) =>
     direction > 0 ? getProjectIndex(position) < projectCount - 1 : getProjectIndex(position) > 0,
@@ -240,7 +260,7 @@ export default function WorkSection({
       {!compact && (
         <TargetCursor
           container={sectionRef}
-          targetSelector=".work-wheel .option-wheel__item, .work-project-live"
+          targetSelector=".work-wheel .option-wheel__item, .work-project-live, .work-drawing[href]"
           spinDuration={2}
           hideDefaultCursor
           parallaxOn
@@ -249,44 +269,61 @@ export default function WorkSection({
       <div className="work-panel" ref={panelRef}>
         <div className="work-panel-inner">
           <div className="work-content">
-            <OptionWheel
-              ariaLabel="Select a project"
-              className="work-wheel"
-              items={projectNames}
-              position={position}
-              onChange={selectProject}
-              textColor="#a6a6a6"
-              activeColor="#ffffff"
-              side="left"
-              fontSize={compact ? 3 : 4}
-              spacing={compact ? 1.28 : 1.45}
-              curve={1}
-              tilt={1.5}
-              blur={2}
-              fade={0.25}
-              minOpacity={0.3}
-              smoothing={190}
-              inset={80}
-              loop
-              repeat
-              draggable
-              soundUrl={clickSound}
-              soundVolume={0.5}
-            />
+            <div className="work-selector">
+              <OptionWheel
+                ariaLabel="Select a project"
+                className="work-wheel"
+                items={projectNames}
+                position={position}
+                onChange={selectProject}
+                textColor="#e2e2e2"
+                activeColor="#ffffff"
+                side="left"
+                fontSize={compact ? 3 : 4}
+                spacing={compact ? 1.1 : 1.28}
+                tilt={0}
+                blur={0.8}
+                fade={0.22}
+                minOpacity={0.12}
+                smoothing={190}
+                inset={80}
+                loop
+                repeat
+                draggable
+                soundUrl={clickSound}
+                soundVolume={0.5}
+              />
+            </div>
             <div className="work-project">
-              <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
-              <p>{project.description}</p>
-              {project.url && (
-                <a
-                  className="work-project-live"
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View project: ${project.name}`}
-                >
-                  View project
-                </a>
-              )}
+              <div className="work-scale" aria-hidden="true">
+                {projects.map((item, i) => <i key={item.name} data-current={i === index || undefined} />)}
+              </div>
+              <a
+                className="work-drawing"
+                href={project.url}
+                target={project.url ? '_blank' : undefined}
+                rel={project.url ? 'noopener noreferrer' : undefined}
+                tabIndex={project.url ? -1 : undefined}
+              >
+                <img key={project.preview} className="work-project-preview" src={project.preview} alt={`${project.name} preview`} width={960} height={540} />
+              </a>
+              <div className="work-details">
+                <p>{project.description}</p>
+                {project.url && (
+                  <a
+                    className="work-project-live"
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View project: ${project.name}`}
+                  >
+                    View project
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75">
+                      <path d="M3 17 16 4M5 4h11v11" />
+                    </svg>
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         </div>

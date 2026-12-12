@@ -23,6 +23,14 @@ body {
   margin: 0;
 }
 
+/* Keep the first painted face for the lifetime of the splash. */
+@font-face {
+  font-family: 'Roboto Flex Splash';
+  src: url('/fonts/roboto-flex-latin.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: optional;
+}
+
 :root:has(.portfolio-splash) {
   overflow: hidden;
   scrollbar-gutter: stable;
@@ -31,6 +39,7 @@ body {
 .portfolio-splash {
   --splash-duration: 450ms;
   --splash-blue: #2563eb;
+  font-family: 'Roboto Flex Splash', system-ui, sans-serif;
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -46,66 +55,125 @@ body {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
-  padding: 1.25rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 4dvh 5vw max(4dvh, env(safe-area-inset-bottom));
+  text-transform: uppercase;
+  overflow: hidden;
 }
 
-.portfolio-splash[data-finishing] .portfolio-splash-content {
-  animation: portfolio-splash-content-fade var(--splash-duration) ease-out both;
+.portfolio-splash-masthead,
+.portfolio-splash-status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: clamp(.75rem, 1vw, 1rem);
+  font-weight: 750;
+  letter-spacing: .06em;
+}
+
+.portfolio-splash-masthead {
+  border-bottom: 2px solid;
+  padding-bottom: .8em;
+}
+
+.portfolio-splash-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 100%;
+  align-items: center;
+  min-height: 0;
 }
 
 .portfolio-splash-title {
   margin: 0;
-  font-size: clamp(1.5rem, 6.5vw, 6rem);
-  font-weight: 720;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-  text-align: center;
+  font-size: min(7vw, 16dvh);
+  font-weight: 850;
+  line-height: .91;
+  letter-spacing: -.04em;
 }
 
-.portfolio-splash-loader {
-  position: absolute;
-  inset-block-end: max(1.5rem, 5dvh, env(safe-area-inset-bottom));
-  inline-size: min(calc(100% - 2.5rem), 28rem);
+.splash-model {
+  width: 100%;
+  height: 90%;
+  overflow: visible;
+  color: var(--splash-blue);
 }
 
-.portfolio-splash-status {
-  display: flex;
-  justify-content: space-between;
-  margin-block-end: 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+.splash-block {
+  animation: splash-assemble 360ms cubic-bezier(.2,.8,.25,1) backwards;
 }
 
+@keyframes splash-assemble {
+  from {
+    translate: 0 -48px;
+    opacity: 0;
+  }
+  55% { opacity: 1; }
+  to { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash-tier {
+    animation: splash-explode 3.2s ease-in-out 1.4s infinite;
+  }
+}
+
+@keyframes splash-explode {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.portfolio-splash-title span,
 .portfolio-splash-status span:last-child {
   color: var(--splash-blue);
 }
 
+.portfolio-splash-status span:last-child {
+  font-size: clamp(2rem, min(5vw, 8dvh), 6rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
 .portfolio-splash-track {
-  block-size: 0.25rem;
-  overflow: hidden;
-  border-radius: 1rem;
-  background: #dce6fa;
+  margin-top: .65rem;
+  padding-bottom: 10px;
+  background:
+    linear-gradient(to right, currentColor 1px, transparent 1px) left top / 10% 100% repeat-x,
+    linear-gradient(to right, currentColor 1px, transparent 1px) left top / 1% calc(100% - 6px) repeat-x;
 }
 
 .portfolio-splash-fill {
-  block-size: 100%;
+  height: clamp(6px, 1dvh, 12px);
   background: var(--splash-blue);
   transform-origin: left;
+  transition: transform 120ms linear;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .portfolio-splash-main {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-block: 4dvh 1dvh;
+    gap: 2dvh;
+  }
+
+  .portfolio-splash-title {
+    font-size: min(14vw, 10dvh);
+  }
 }
 
 @keyframes portfolio-splash-fade {
-  0%, 40% { opacity: 1; }
+  0% { opacity: 1; }
   100% { opacity: 0; }
 }
 
-@keyframes portfolio-splash-content-fade {
-  0%, 15% { opacity: 1; }
-  40%, 100% { opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .splash-block {
+    animation-duration: 1ms;
+    animation-delay: 0s !important;
+  }
+
   .portfolio-splash {
     --splash-duration: 1ms;
   }
@@ -155,7 +223,29 @@ body {
   position: relative;
   container-type: inline-size;
   min-block-size: var(--hero-height);
-  overflow: clip;
+  overflow-x: clip;
+  /* Extend the grid behind the header while clipping the portrait at the bottom. */
+  clip-path: inset(calc(-1 * var(--header-height)) 0 0);
+  isolation: isolate;
+}
+
+/* Extend the drafting paper underneath the transparent sticky header. */
+.home::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--header-height)) 0 0;
+  z-index: -1;
+  pointer-events: none;
+  --grid-line: #2563eb0b;
+  --grid-major: #2563eb13;
+  background-color: #fcfdff;
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  background-position-x: var(--hero-gutter);
 }
 
 @media (prefers-reduced-motion: no-preference) and (height > 32rem) {
@@ -166,7 +256,10 @@ body {
 }
 
 .home-intro {
-  --title-size: clamp(2rem, 9vw, 6rem);
+  --title-size: clamp(2rem, 8.5vw, 6rem);
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
   /* Base the text offset on the portrait's first visible pixels, 12.3% down the PNG. */
   --intro-offset: max(0px, calc(var(--hero-height) - var(--portrait-layout-height) * 0.877 - var(--title-size) * 0.12 + clamp(0.75rem, 2.5vw, 2.5rem)));
   padding-block-start: calc(var(--intro-offset) * 1.4 + 3rem);
@@ -174,14 +267,31 @@ body {
   text-align: left;
 }
 
+.home h1,
+.home-intro p {
+  width: fit-content;
+  pointer-events: auto;
+}
+
 .home h1 {
+  color: #18181b;
+  letter-spacing: -.035em;
   margin: 0;
   font-size: var(--title-size);
   line-height: 1;
 }
 
+.home h1::after {
+  content: '';
+  display: inline-block;
+  width: .115em;
+  height: .115em;
+  margin-left: .045em;
+  background: #2563eb;
+}
+
 .home-intro p {
-  max-inline-size: min(36rem, 56cqw);
+  max-inline-size: min(30rem, 48cqw);
   margin: 1.25rem 0 0;
   color: #454545;
   font-size: clamp(1rem, 2vw, 1.25rem);
@@ -189,35 +299,54 @@ body {
   text-wrap: balance;
 }
 
-.home-resume,
+.home-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 2vw, 2rem);
+  margin-top: 1.75rem;
+}
+
+.home-actions a,
 .work-project-live {
-  font-size: 0.9375rem;
+  font-size: .9375rem;
   font-weight: 600;
   line-height: 1.5;
 }
 
-.home-resume {
-  position: relative;
-  z-index: 1;
+.home-actions a {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: .5rem;
   min-block-size: 3rem;
-  margin-block-start: 1.5rem;
-  padding-inline: 1.25rem;
-  border-radius: 0.75rem;
-  background: #18181b;
-  color: #fff;
+  pointer-events: auto;
   text-decoration: none;
 }
 
-.home-resume:hover {
-  background: #303034;
+.home-contact {
+  padding-inline: 1.25rem;
+  border-radius: .75rem;
+  background: #18181b;
+  color: #fff;
 }
 
-.home-resume:focus-visible {
-  outline: 2px solid #18181b;
-  outline-offset: 3px;
+.home-contact:hover {
+  background: #2055d6;
+}
+
+.home-resume {
+  color: #18181b;
+}
+
+.home-resume:hover {
+  color: #2055d6;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.home-actions a:focus-visible {
+  outline: 2px solid #2055d6;
+  outline-offset: 4px;
 }
 
 .home-portrait-filter {
@@ -225,7 +354,7 @@ body {
 }
 
 .home-portrait {
-  --portrait-height: calc(var(--portrait-layout-height) * 0.9);
+  --portrait-height: min(calc(var(--portrait-layout-height) * 0.9), 78cqw, 60rem);
   --portrait-outset: clamp(0px, calc((100vw - 768px) * 0.06), 1.25rem);
   position: absolute;
   inset-block-end: 0;
@@ -233,8 +362,8 @@ body {
   inset-inline-end: calc(var(--hero-gutter) - var(--portrait-height) * 0.0704 - var(--portrait-outset));
   inline-size: calc(var(--portrait-height) * 0.75);
   block-size: var(--portrait-height);
-  filter: url('#portrait-smudge');
   pointer-events: none;
+  filter: url('#portrait-smudge');
 }
 
 .home-portrait > img {
@@ -263,10 +392,11 @@ body {
     --hero-gutter: clamp(1.25rem, 5.5vw, 2.5rem);
     display: grid;
     grid-template-rows: auto 1fr;
+    row-gap: 1.25rem;
   }
 
   .home-intro {
-    --title-size: clamp(2.75rem, 11vw, 5rem);
+    --title-size: min(14vw, 5rem);
     padding: clamp(1.25rem, 4svh, 2.5rem) var(--hero-gutter) 0;
   }
 
@@ -276,7 +406,7 @@ body {
     text-wrap: pretty;
   }
 
-  .home-resume {
+  .home-actions {
     margin-block-start: 1.125rem;
   }
 
