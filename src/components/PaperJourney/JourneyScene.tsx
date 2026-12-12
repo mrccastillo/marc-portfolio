@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { applyProps, Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { addAfterEffect, applyProps, Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Group, LoadingManager, Mesh, PCFShadowMap, PMREMGenerator, TextureLoader, Vector3, VSMShadowMap } from 'three'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -17,7 +17,55 @@ const stationFiles = {
 const stationUrls = destinations.map(stop => import.meta.env.BASE_URL + 'models/journey/' + stationFiles[stop.id] + '.glb')
 const photoUrls = hackathonPhotos.map(photo => photo.src)
 
-type SceneProps = { signal: JourneyScroll; compact: boolean }
+type SceneProps = {
+  signal: JourneyScroll
+  compact: boolean
+  onReady: () => void
+  onFailure: () => void
+}
+
+// Fiber's after-effects run across all canvases. Wait for World to participate
+// in a frame, then check the GPU fence without blocking the splash animation.
+function useFirstFrame(onReady: () => void, onFailure: () => void) {
+  const { gl, invalidate } = useThree()
+  const drawing = useRef(false)
+  useFrame(() => { drawing.current = true })
+
+  useEffect(() => {
+    const context = gl.getContext() as WebGL2RenderingContext
+    drawing.current = false
+    let fence: WebGLSync | null = null
+    let frame = 0
+
+    function checkFrame() {
+      if (!fence) return
+      const status = context.clientWaitSync(fence, 0, 0)
+      if (status === context.TIMEOUT_EXPIRED) {
+        frame = requestAnimationFrame(checkFrame)
+        return
+      }
+      context.deleteSync(fence)
+      fence = null
+      if (status === context.WAIT_FAILED || context.isContextLost()) onFailure()
+      else onReady()
+    }
+
+    const unsubscribe = addAfterEffect(() => {
+      if (!drawing.current) return
+      unsubscribe()
+      fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0)
+      if (!fence) return onFailure()
+      context.flush()
+      frame = requestAnimationFrame(checkFrame)
+    })
+    invalidate()
+    return () => {
+      unsubscribe()
+      cancelAnimationFrame(frame)
+      if (fence) context.deleteSync(fence)
+    }
+  }, [gl, invalidate, onReady, onFailure])
+}
 
 function StudioLight() {
   const { gl, scene, invalidate } = useThree()
@@ -38,7 +86,7 @@ function StudioLight() {
   return null
 }
 
-function World({ signal, compact, modelLoader, photoLoader }: SceneProps & {
+function World({ signal, compact, modelLoader, photoLoader, onReady, onFailure }: SceneProps & {
   modelLoader: GLTFLoader
   photoLoader: TextureLoader
 }) {
@@ -47,6 +95,7 @@ function World({ signal, compact, modelLoader, photoLoader }: SceneProps & {
   const flight = useMemo(() => createFlight(compact), [compact])
   const assets = useLoader(modelLoader, stationUrls)
   const photos = useLoader(photoLoader, photoUrls)
+  useFirstFrame(onReady, onFailure)
   const atlas = useMemo(() => printAtlas(flight, compact), [flight, compact])
   const models = useMemo(() => assets.map(asset => {
     const model = asset.scene.clone()
@@ -207,15 +256,14 @@ function World({ signal, compact, modelLoader, photoLoader }: SceneProps & {
   )
 }
 
-export default function JourneyScene({ signal, compact, onProgress, active }: SceneProps & {
+export default function JourneyScene({ signal, compact, onProgress, onReady, onFailure }: SceneProps & {
   onProgress: (progress: number) => void
-  active: boolean
 }) {
   const { modelLoader, photoLoader } = useMemo(() => {
     const pending = new Set([...stationUrls, ...photoUrls])
     const total = pending.size
     const manager = new LoadingManager()
-    manager.onLoad = () => onProgress(100)
+    manager.onLoad = () => onProgress(95)
     manager.onProgress = url => {
       if (pending.delete(url)) onProgress(Math.floor(100 * (total - pending.size) / (total + 1)))
     }
@@ -229,9 +277,6 @@ export default function JourneyScene({ signal, compact, onProgress, active }: Sc
     useLoader.preload(modelLoader, stationUrls)
     useLoader.preload(photoLoader, photoUrls)
   }, [modelLoader, photoLoader])
-
-  // Reuse the preloaded assets, but keep WebGL setup out of the splash transition.
-  if (!active) return null
 
   return (
     <Canvas
@@ -258,7 +303,8 @@ export default function JourneyScene({ signal, compact, onProgress, active }: Sc
         shadow-normalBias={0.009}
         shadow-bias={-0.0003}
       />
-      <World signal={signal} compact={compact} modelLoader={modelLoader} photoLoader={photoLoader} />
+      <World signal={signal} compact={compact} modelLoader={modelLoader} photoLoader={photoLoader}
+        onReady={onReady} onFailure={onFailure} />
     </Canvas>
   )
 }

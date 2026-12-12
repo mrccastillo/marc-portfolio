@@ -95,6 +95,7 @@ body {
 .splash-model {
   width: 100%;
   height: 90%;
+  overflow: visible;
   color: var(--splash-blue);
 }
 
@@ -109,6 +110,17 @@ body {
   }
   55% { opacity: 1; }
   to { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash-tier {
+    animation: splash-explode 3.2s ease-in-out 1.4s infinite;
+  }
+}
+
+@keyframes splash-explode {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 .portfolio-splash-title span,

@@ -126,19 +126,14 @@ function AboutSection() {
 }
 
 function PortfolioSplash({ progress, onDone }: { progress: number; onDone: () => void }) {
-  const [timedOut, setTimedOut] = useState(false)
   const [assembled, setAssembled] = useState(false)
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setTimedOut(true), 10_000)
-    return () => window.clearTimeout(timeout)
-  }, [])
+  const model = useMemo(() => <SplashModel onAssembled={() => setAssembled(true)} />, [])
 
   return (
     <div
       className="portfolio-splash"
       aria-hidden="true"
-      data-finishing={(progress === 100 && assembled) || timedOut || undefined}
+      data-finishing={(progress === 100 && assembled) || undefined}
       onAnimationEnd={event => { if (event.target === event.currentTarget) onDone() }}
     >
       <div className="portfolio-splash-content">
@@ -148,7 +143,7 @@ function PortfolioSplash({ progress, onDone }: { progress: number; onDone: () =>
         </div>
         <div className="portfolio-splash-main">
           <p className="portfolio-splash-title">A journey<br />is about to<br />unfold<span>.</span></p>
-          <SplashModel onAssembled={() => setAssembled(true)} />
+          {model}
         </div>
         <div className="portfolio-splash-loader">
           <div className="portfolio-splash-status">
@@ -392,9 +387,6 @@ function Portfolio() {
               <div className="home-actions">
                 <a className="home-contact" href="#contact">
                   Work with me
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M3 3 16 16M5 16H16V5" />
-                  </svg>
                 </a>
                 <a
                   className="home-resume"
