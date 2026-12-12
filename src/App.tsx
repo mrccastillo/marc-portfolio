@@ -1,3 +1,5 @@
+import SplashModel from './components/SplashModel'
+import DraftingForeground from './components/DraftingForeground'
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
@@ -125,6 +127,7 @@ function AboutSection() {
 
 function PortfolioSplash({ progress, onDone }: { progress: number; onDone: () => void }) {
   const [timedOut, setTimedOut] = useState(false)
+  const [assembled, setAssembled] = useState(false)
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setTimedOut(true), 10_000)
@@ -135,11 +138,18 @@ function PortfolioSplash({ progress, onDone }: { progress: number; onDone: () =>
     <div
       className="portfolio-splash"
       aria-hidden="true"
-      data-finishing={progress === 100 || timedOut || undefined}
+      data-finishing={(progress === 100 && assembled) || timedOut || undefined}
       onAnimationEnd={event => { if (event.target === event.currentTarget) onDone() }}
     >
       <div className="portfolio-splash-content">
-        <p className="portfolio-splash-title">A JOURNEY IS<br />ABOUT TO UNFOLD</p>
+        <div className="portfolio-splash-masthead">
+          <span>Marc Castillo</span>
+          <span>Portfolio</span>
+        </div>
+        <div className="portfolio-splash-main">
+          <p className="portfolio-splash-title">A journey<br />is about to<br />unfold<span>.</span></p>
+          <SplashModel onAssembled={() => setAssembled(true)} />
+        </div>
         <div className="portfolio-splash-loader">
           <div className="portfolio-splash-status">
             <span>Loading</span>
@@ -372,24 +382,32 @@ function Portfolio() {
                 <VariableProximity
                   label="Marc Castillo"
                   containerRef={containerRef}
-                  fromFontVariationSettings="'wght' 500, 'opsz' 14"
+                  fromFontVariationSettings="'wght' 660, 'opsz' 36"
                   toFontVariationSettings="'wght' 900, 'opsz' 40"
                   radius={100}
                   falloff="linear"
                 />
               </h1>
-              <p>I’m a full-stack developer and computer science student. I build web and mobile apps that help businesses run day to day.</p>
-              <a
-                className="home-resume"
-                href={resumeUrl}
-                download
-                aria-label="Download résumé (PDF)"
-              >
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6" />
-                </svg>
-                Résumé
-              </a>
+              <p>I’m a computer science student building web and mobile apps that help businesses run day to day.</p>
+              <div className="home-actions">
+                <a className="home-contact" href="#contact">
+                  Work with me
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M3 3 16 16M5 16H16V5" />
+                  </svg>
+                </a>
+                <a
+                  className="home-resume"
+                  href={resumeUrl}
+                  download
+                  aria-label="Download résumé (PDF)"
+                >
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6" />
+                  </svg>
+                  Résumé
+                </a>
+              </div>
             </div>
             <svg className="home-portrait-filter" width="0" height="0" aria-hidden="true">
               <filter id="portrait-smudge" x="0" y="-5%" width="165%" height="110%" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
@@ -434,6 +452,7 @@ function Portfolio() {
               />
               <img src={portraitSrc} alt="" width={1086} height={1448} />
             </div>
+            <DraftingForeground />
           </section>
 
           <WorkSection lenisRef={lenisRef} compact={useMobileMenu} />

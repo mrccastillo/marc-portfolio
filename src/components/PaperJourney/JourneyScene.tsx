@@ -17,7 +17,7 @@ const stationFiles = {
 const stationUrls = destinations.map(stop => import.meta.env.BASE_URL + 'models/journey/' + stationFiles[stop.id] + '.glb')
 const photoUrls = hackathonPhotos.map(photo => photo.src)
 
-type SceneProps = { signal: JourneyScroll; compact: boolean; onProgress: (progress: number) => void }
+type SceneProps = { signal: JourneyScroll; compact: boolean }
 
 function StudioLight() {
   const { gl, scene, invalidate } = useThree()
@@ -38,17 +38,16 @@ function StudioLight() {
   return null
 }
 
-function World({ signal, compact, onProgress, modelLoader, photoLoader }: SceneProps & {
+function World({ signal, compact, modelLoader, photoLoader }: SceneProps & {
   modelLoader: GLTFLoader
   photoLoader: TextureLoader
 }) {
   const marker = useRef<Group>(null)
-  const firstFrame = useRef(true)
   const { invalidate, size, camera } = useThree()
   const flight = useMemo(() => createFlight(compact), [compact])
-  const atlas = useMemo(() => printAtlas(flight, compact), [flight, compact])
   const assets = useLoader(modelLoader, stationUrls)
   const photos = useLoader(photoLoader, photoUrls)
+  const atlas = useMemo(() => printAtlas(flight, compact), [flight, compact])
   const models = useMemo(() => assets.map(asset => {
     const model = asset.scene.clone()
     model.traverse(part => {
@@ -76,11 +75,6 @@ function World({ signal, compact, onProgress, modelLoader, photoLoader }: SceneP
 
   useFrame(() => {
     if (!marker.current || !('fov' in camera)) return
-    if (firstFrame.current) {
-      firstFrame.current = false
-      // Fiber draws after these frame callbacks, before the microtask runs.
-      queueMicrotask(() => onProgress(100))
-    }
     const p = signal.progress
     const settle = smooth(p / 0.13)
     const { index, local, travel, point } = flight.sample(p)
@@ -213,11 +207,15 @@ function World({ signal, compact, onProgress, modelLoader, photoLoader }: SceneP
   )
 }
 
-export default function JourneyScene({ signal, compact, onProgress }: SceneProps) {
+export default function JourneyScene({ signal, compact, onProgress, active }: SceneProps & {
+  onProgress: (progress: number) => void
+  active: boolean
+}) {
   const { modelLoader, photoLoader } = useMemo(() => {
     const pending = new Set([...stationUrls, ...photoUrls])
     const total = pending.size
     const manager = new LoadingManager()
+    manager.onLoad = () => onProgress(100)
     manager.onProgress = url => {
       if (pending.delete(url)) onProgress(Math.floor(100 * (total - pending.size) / (total + 1)))
     }
@@ -228,8 +226,12 @@ export default function JourneyScene({ signal, compact, onProgress }: SceneProps
   }, [onProgress])
 
   useEffect(() => {
+    useLoader.preload(modelLoader, stationUrls)
     useLoader.preload(photoLoader, photoUrls)
-  }, [photoLoader])
+  }, [modelLoader, photoLoader])
+
+  // Reuse the preloaded assets, but keep WebGL setup out of the splash transition.
+  if (!active) return null
 
   return (
     <Canvas
@@ -256,7 +258,7 @@ export default function JourneyScene({ signal, compact, onProgress }: SceneProps
         shadow-normalBias={0.009}
         shadow-bias={-0.0003}
       />
-      <World signal={signal} compact={compact} onProgress={onProgress} modelLoader={modelLoader} photoLoader={photoLoader} />
+      <World signal={signal} compact={compact} modelLoader={modelLoader} photoLoader={photoLoader} />
     </Canvas>
   )
 }

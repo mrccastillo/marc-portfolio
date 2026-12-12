@@ -69,6 +69,7 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
   const stage = useRef<HTMLDivElement>(null)
   const [signal] = useState(() => new JourneyScroll())
   const [failed, setFailed] = useState(false)
+  const [sceneActive, setSceneActive] = useState(false)
   const [note, setNote] = useState(-1)
   const reduce = useMedia(reduced),
     compact = useMedia(narrow)
@@ -113,6 +114,7 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) {
+        setSceneActive(true)
         schedule()
       } else if (entry.boundingClientRect.bottom < 0) {
         // A restored scroll position can land beyond the observer margin.
@@ -150,7 +152,7 @@ export default function PortfolioExperience({ onProgress }: { onProgress: (progr
             <div className="journey-canvas">
               <SceneBoundary onFailure={fail}>
                 <Suspense fallback={null}>
-                  <Scene compact={compact} signal={signal} onProgress={onProgress} />
+                  <Scene active={sceneActive} compact={compact} signal={signal} onProgress={onProgress} />
                 </Suspense>
               </SceneBoundary>
             </div>

@@ -14,6 +14,7 @@ import './WorkSection.css'
 
 type Project = {
   name: string
+  category: string
   description: string
   preview: string
   url?: string
@@ -22,36 +23,42 @@ type Project = {
 const projects: Project[] = [
   {
     name: 'Kalinga Spa',
-    description: 'A spa booking and management platform that streamlines appointment reservations, staff scheduling, and business operations through an integrated dashboard. Co-founded and developed to support the business\'s growth, the platform has generated over ₱2.5 million in total revenue.',
+    category: 'Spa management',
+    description: 'I co-founded Kalinga Spa and built its booking and staff scheduling dashboard. The platform has generated over ₱2.5 million in revenue.',
     preview: kalingaSpaPreview,
     url: 'https://kalingaspa.com/',
   },
   {
     name: 'Ansu',
-    description: 'An AI-powered workflow automation platform built with .NET and TypeScript. Users can demonstrate a task once while Ansu learns the process, explains each step, and autonomously replicates the workflow without requiring coding or manual setup. Co-founded with a focus on its core architecture and automation capabilities.',
+    category: 'Workflow automation',
+    description: 'I co-founded Ansu and worked on its .NET and TypeScript architecture. Show Ansu a task once and it learns, explains, and repeats the steps.',
     preview: ansuPreview,
     url: 'https://heyansu.com/',
   },
   {
     name: 'Laundry King MNL',
-    description: 'A laundry service booking platform featuring a web application and companion React Native mobile app. Designed to streamline customer reservations and business operations, the platform gained active users and contributed to approximately ₱1 million in total earnings. Co-founded and developed as a digital solution for the business.',
+    category: 'Laundry services',
+    description: 'I built the web and React Native apps customers use to book laundry services. The platform contributed to roughly ₱1 million in earnings.',
     preview: laundryKingPreview,
     url: 'https://laundrykingmnl.com/',
   },
   {
     name: 'Terno',
-    description: 'A fashion marketplace integrating virtual try-on technology into online shopping. Shoppers can explore clothing collections and preview how garments look on them in real time using their device\'s camera before making a purchase. Co-founded to bridge fashion retail and interactive shopping experiences.',
+    category: 'Fashion marketplace',
+    description: 'I co-founded Terno, a marketplace where shoppers use their camera to try on clothes virtually before buying.',
     preview: ternoPreview,
     url: 'https://terno.ph/',
   },
   {
     name: 'TickTrack',
-    description: 'A factory issue management application developed in just three hours during the PMAX–EMAX Innovation Expo Hackathon. The platform routes reported issues to the appropriate technicians and tracks resolutions in real time. Recognized with 2nd place among competing teams, including industry professionals.',
+    category: 'Factory operations',
+    description: 'Our team built TickTrack in three hours and placed second at the PMAX–EMAX hackathon. It routes factory issues to technicians and tracks fixes in real time.',
     preview: tickTrackPreview,
   },
   {
     name: 'Lumivale',
-    description: 'I built the Lumivale website with Next.js and optimized it for search engines. Lumivale helps early-stage startups find their first customers.',
+    category: 'Startup marketing',
+    description: 'I built Lumivale’s website with Next.js and optimized it for search. Lumivale helps early-stage startups find their first customers.',
     preview: lumivalePreview,
     url: 'https://lumivale.net/',
   },
@@ -93,7 +100,8 @@ export default function WorkSection({
   const sectionRef = useRef<HTMLElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState(0)
-  const project = projects[getProjectIndex(position)]
+  const index = getProjectIndex(position)
+  const project = projects[index]
 
   const canStep = useEffectEvent((direction: number) =>
     direction > 0 ? getProjectIndex(position) < projectCount - 1 : getProjectIndex(position) > 0,
@@ -274,7 +282,16 @@ export default function WorkSection({
               soundVolume={0.5}
             />
             <div className="work-project">
-              <img className="work-project-preview" src={project.preview} alt="" width={960} height={540} />
+              <div className="work-caption">
+                <span><b>{String(index + 1).padStart(2, '0')}</b> / {String(projectCount).padStart(2, '0')}</span>
+                <span className="work-scale" aria-hidden="true">
+                  {projects.map((item, i) => <i key={item.name} data-current={i === index || undefined} />)}
+                </span>
+                {project.category}
+              </div>
+              <div className="work-drawing">
+                <img key={project.preview} className="work-project-preview" src={project.preview} alt={`${project.name} preview`} width={960} height={540} />
+              </div>
               <p>{project.description}</p>
               {project.url && (
                 <a
@@ -285,6 +302,9 @@ export default function WorkSection({
                   aria-label={`View project: ${project.name}`}
                 >
                   View project
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75">
+                    <path d="M3 17 16 4M5 4h11v11" />
+                  </svg>
                 </a>
               )}
             </div>
